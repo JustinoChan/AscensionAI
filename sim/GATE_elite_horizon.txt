@@ -1,0 +1,11 @@
+held-out boss fights (sim_logs/elite_horizon_a2 + sim_logs/elite_horizon_a3), identical starts, honest K=64 root: n=149
+  base    won 138 (92.6%)  HP left 0.566  potions left 1.41  39 s/fight
+  g99     won 140 (94.0%)  HP left 0.583  potions left 1.40  42 s/fight   vs base: flips 2/4 p=0.688
+  g995    won 140 (94.0%)  HP left 0.587  potions left 1.34  43 s/fight   vs base: flips 2/4 p=0.688
+  A2 BOOK_OF_STABBING    n= 29  base 28  g99 28  g995 28
+  A2 GREMLIN_LEADER      n= 17  base 17  g99 15  g995 15
+  A2 SLAVERS             n= 31  base 29  g99 29  g995 29
+  A3 GIANT_HEAD          n= 25  base 21  g99 24  g995 24
+  A3 NEMESIS             n= 23  base 21  g99 22  g995 22
+  A3 REPTOMANCER         n= 24  base 22  g99 22  g995 22
+BEST base

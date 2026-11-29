@@ -26,7 +26,11 @@ NET = os.environ.get("PRIOR_NET", "nets/exi1/rollout.npz")
 VARIANTS = [("base", {})] + [("c%g" % c, {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": c}) for c in (2.0, 5.0, 10.0, 20.0)] +            [("c5roll", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET})]
 if os.environ.get("PRIOR_CSWEEP"):   # c sweep around c=5, all with NET as root prior + play-out policy
     VARIANTS = [("base", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET})] +                [("c%groll" % c, {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": c, "_ROLL": NET}) for c in (3.0, 10.0)]
-if os.environ.get("PRIOR_HORIZON_ELITE"):   # elite-only horizon with the mainline prior: gamma 0.97 vs 0.99 vs 0.995 + cap 400
+if os.environ.get("PRIOR_2PLY"):   # 2-ply root search in boss fights (J=4 worlds, K2=16, top 3) vs 1-ply; also with boss gamma 0.99
+    VARIANTS = [("base", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET}),
+                ("two", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_2PLY_BOSS": (4, 16, 3)}),
+                ("twog", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_2PLY_BOSS": (4, 16, 3), "HONEST_GAMMA_BOSS": 0.99})]
+elif os.environ.get("PRIOR_HORIZON_ELITE"):   # elite-only horizon with the mainline prior: gamma 0.97 vs 0.99 vs 0.995 + cap 400
     VARIANTS = [("base", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET}),
                 ("g99", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_GAMMA_ELITE": 0.99}),
                 ("g995", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_GAMMA_ELITE": 0.995, "HONEST_ROLL_CAP_ELITE": 400})]
