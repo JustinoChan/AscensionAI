@@ -129,6 +129,8 @@ HONEST_GAMMA_BOSS = float(os.environ.get("HONEST_GAMMA_BOSS", "0"))
 HONEST_ROLL_CAP_BOSS = int(os.environ.get("HONEST_ROLL_CAP_BOSS", "0"))
 HONEST_GAMMA_ELITE = float(os.environ.get("HONEST_GAMMA_ELITE", "0"))      # same, ELITE fights only (default 0 = off)
 HONEST_ROLL_CAP_ELITE = int(os.environ.get("HONEST_ROLL_CAP_ELITE", "0"))
+# HONEST_2PLY_BOSS="J,K2,TOP" (default off): 2-ply root search in BOSS fights only (see _two_ply).
+HONEST_2PLY_BOSS = tuple(int(x) for x in os.environ.get("HONEST_2PLY_BOSS", "").split(",")) if os.environ.get("HONEST_2PLY_BOSS") else ()
 # HONEST_ROOT_AS=<npz> (default off): the root prior pi comes from an afterstate scorer (exi_as.ASNet) instead of
 # HONEST_ROOT_NET: every legal action is played once in one sampled (determinized) copy and scored from the visible obs.
 HONEST_ROOT_AS = os.environ.get("HONEST_ROOT_AS", "")
@@ -559,6 +561,48 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                 pass
             return True
 
+        def _two_ply(self, q1, lpi, use_pv, pv, pacts, g_, cap_):
+            """HONEST_2PLY_BOSS=J,K2,TOP: re-score the TOP 1-ply candidates a by r(a) + g * max_b Q(b): play a in J sampled
+            (determinized) worlds, then run the 1-ply search (K2 sampled worlds per b) from each after-state. Same reward as
+            the C++ play-outs (HP delta + 0.5 x enemy damage, +-50 terminal); prior / potion terms added as at 1-ply."""
+            J, K2, TOP = HONEST_2PLY_BOSS
+            e = self.env
+            snap = self._hsnap()
+            cn = self._cnet()
+            best, bq = q1[0][1], -1e18
+            for _, a in sorted(q1, key=lambda t: -t[0])[:TOP]:
+                tot = 0.0
+                for j in range(J):
+                    self._hload(snap, self._hdet(10007 + j))
+                    hp0 = int(e.bc.player.cur_hp); eh0 = e._enemy_hp()
+                    e.step(int(a))
+                    inc = e.in_combat and e.bc is not None and e.gc.outcome == slaythespire.GameOutcome.UNDECIDED
+                    hp1 = int(e.bc.player.cur_hp) if inc else int(e.gc.cur_hp)
+                    eh1 = e._enemy_hp() if inc else 0
+                    r = (hp1 - hp0) + 0.5 * max(0, eh0 - eh1)
+                    if not inc:
+                        tot += r + (-50.0 if e.gc.outcome == slaythespire.GameOutcome.PLAYER_LOSS else 50.0)
+                        continue
+                    n2 = min(len(e.bc.get_possible_actions()), 128)
+                    leg2 = list(range(n2))
+                    if n2 > TOPK:
+                        pr = self.net.logits(self._obs1235(), self._mask())
+                        leg2 = sorted(leg2, key=lambda b: pr[b], reverse=True)[:TOPK]
+                    d2 = [self._hdet(k) for k in range(K2)]
+                    last = getattr(e, "_last", None)
+                    sc2, _ = slaythespire.rollout_qb(e.gc, e.bc, leg2, d2, cn, 0, g_, cap_, False,
+                                                     [] if last is None else [int(v) for v in last])
+                    tot += r + g_ * max(sum(row) / len(row) for row in sc2)
+                qa = tot / J
+                if lpi is not None and a < len(lpi):
+                    qa += HONEST_ROOT_C * lpi[a]
+                if use_pv and self._is_potion(a, pacts):
+                    qa -= pv
+                if qa > bq:
+                    bq, best = qa, a
+            self._hload(snap)
+            return best
+
         def _root_logpi(self):
             """log softmax of HONEST_ROOT_NET's logits over the legal actions (visible obs only)."""
             import numpy as np
@@ -669,6 +713,7 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                 # native batched rollouts: same worlds, same policy, same score
                 e = self.env
                 last = getattr(e, "_last", None)
+                g_, cap_ = GAMMA, ROLL_CAP
                 if HONEST_VNET and HONEST_DEPTH >= 0:
                     scores, _ = slaythespire.rollout_qb(e.gc, e.bc, legal, dets, self._cnet(), 0,
                                                         GAMMA, ROLL_CAP, False,
@@ -693,6 +738,8 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                     if boss_root and EXPERT_BOSS_PV:
                         pv *= EXPERT_BOSS_PV.get(int(self.env.gc.act), 1.0)
                 risk = EXPERT_BOSS_RISK if boss_root else 0.0
+                two = bool(HONEST_2PLY_BOSS) and boss_root and not clair
+                q1 = []
                 lpi = None
                 if HONEST_ROOT_C and (HONEST_ROOT_NET or HONEST_ROOT_AS) and not getattr(self, "_in_rollout", False):
                     lpi = self._root_logpi()
@@ -708,8 +755,12 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                         qa += HONEST_ROOT_C * lpi[a]
                     if use_pv and self._is_potion(a, pacts):
                         qa -= pv
+                    if two:
+                        q1.append((qa, a))
                     if qa > bq:
                         bq, best = qa, a
+                if two and len(q1) > 1:
+                    best = self._two_ply(q1, lpi, use_pv, pv if use_pv else 0.0, pacts if use_pv else None, g_, cap_)
                 if HARVEST and not getattr(self, "_in_rollout", False):
                     self._hv_combat(legal, scores, best, K)
                 return int(best)
