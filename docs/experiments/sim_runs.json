@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-29 18:47",
+ "generated_at": "2026-11-29 20:20",
  "eval_seeds": "10007 + i*7919",
  "note": "Headless sts_lightspeed sim, Ironclad A0. clairvoyant = search replayed the true seed (saw future draws/rolls); honest = search samples hidden information.",
  "bucket_order": [
@@ -2442,6 +2442,31 @@
     "A2_boss": 72,
     "A2_other": 2,
     "A3": 124
+   }
+  },
+  {
+   "name": "holdout_rl11_g99",
+   "description": "holdout-150: nets/rl11/pol_gate.npz + honest K=64",
+   "group": "honest",
+   "env": "HONEST=1 HONEST_CPP=1 HONEST_K=64 MACRO_POLICY=nets/rl11/pol_gate.npz TRACE=1 MACRO_MAPFEAT=1 POTION_VALUE=10 HONEST_ROOT_NET=nets/exi1/rollout.npz HONEST_ROOT_C=5 HONEST_ROLLOUT_NET=nets/exi1/rollout.npz HONEST_GAMMA_BOSS=0.99",
+   "seeds": 150,
+   "wins": 74,
+   "win_rate_pct": 49.33,
+   "avg_floor": 43.06,
+   "reached_act2": 144,
+   "reached_act3": 105,
+   "secs_per_seed_mean": 483.1,
+   "wall_secs": 5525,
+   "clairvoyant": false,
+   "deaths": {
+    "A1_boss": 3,
+    "A1_elite": 1,
+    "A1_other": 2,
+    "A2_monster": 11,
+    "A2_elite": 5,
+    "A2_boss": 21,
+    "A2_other": 2,
+    "A3": 31
    }
   }
  ]
