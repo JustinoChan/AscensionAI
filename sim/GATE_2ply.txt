@@ -1,0 +1,20 @@
+held-out boss fights (sim_logs/boss_2ply_a2 + sim_logs/boss_2ply_a3), identical starts, honest K=64 root: n=236
+  base    won 172 (72.9%)  HP left 0.339  potions left 0.68  57 s/fight
+  two     won 184 (78.0%)  HP left 0.372  potions left 0.74  191 s/fight   vs base: flips 7/19 p=0.029
+  twog    won 185 (78.4%)  HP left 0.386  potions left 0.56  198 s/fight   vs base: flips 7/20 p=0.019
+  A2 AUTOMATON           n= 48  base 39  two 40  twog 41
+  A2 CHAMP               n= 32  base 25  two 26  twog 27
+  A2 COLLECTOR           n= 40  base 32  two 35  twog 34
+  A3 AWAKENED_ONE        n= 46  base 31  two 33  twog 32
+  A3 DONU_AND_DECA       n= 30  base 18  two 20  twog 22
+  A3 TIME_EATER          n= 40  base 27  two 30  twog 29
+BEST twog
+A = eval500_rl11_main
+B = eval500_rl11_twog
+shared seeds: 500
+wins   A 232 (46.4%, 95% CI 42.1-50.8%)   B 244 (48.8%, 95% CI 44.4-53.2%)
+win flips: A-only 51, B-only 63  -> exact McNemar p = 0.303
+avg floor A 42.42  B 42.78   paired diff B-A = +0.36  (bootstrap 95% CI -0.49 .. +1.21)
+
+outcome          A     B    B-A
+1000-seed paired rl11_main vs rl11_twog: n=1000 wins 466 vs 484, flips 118/136, McNemar p=0.2861
