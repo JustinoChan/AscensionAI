@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-28 22:50",
+ "generated_at": "2026-11-29 18:47",
  "eval_seeds": "10007 + i*7919",
  "note": "Headless sts_lightspeed sim, Ironclad A0. clairvoyant = search replayed the true seed (saw future draws/rolls); honest = search samples hidden information.",
  "bucket_order": [
@@ -2391,6 +2391,57 @@
     "A3": 130,
     "timeout": 1,
     "other": 1
+   }
+  },
+  {
+   "name": "eval500_rl11_twog",
+   "description": "round 11 mainline + 2-ply boss search (twog), eval500",
+   "group": "honest",
+   "env": "HONEST=1 HONEST_CPP=1 HONEST_K=64 HONEST_2PLY_BOSS=4,16,3 HONEST_GAMMA_BOSS=0.99 MACRO_MAPFEAT=1 MACRO_POLICY=nets/rl11/pol_gate.npz POTION_VALUE=10 HONEST_ROOT_NET=nets/exi1/rollout.npz HONEST_ROOT_C=5 HONEST_ROLLOUT_NET=nets/exi1/rollout.npz TRACE=1",
+   "seeds": 500,
+   "wins": 244,
+   "win_rate_pct": 48.8,
+   "avg_floor": 42.78,
+   "reached_act2": 475,
+   "reached_act3": 353,
+   "secs_per_seed_mean": 730.5,
+   "wall_secs": 27113,
+   "clairvoyant": false,
+   "deaths": {
+    "A1_boss": 13,
+    "A1_elite": 8,
+    "A1_other": 3,
+    "A2_monster": 40,
+    "A2_elite": 23,
+    "A2_boss": 56,
+    "A2_other": 3,
+    "A3": 109,
+    "timeout": 1
+   }
+  },
+  {
+   "name": "eval500b_rl11_twog",
+   "description": "round 11 mainline + 2-ply boss search (twog), eval500b",
+   "group": "honest",
+   "env": "HONEST=1 HONEST_CPP=1 HONEST_K=64 HONEST_2PLY_BOSS=4,16,3 HONEST_GAMMA_BOSS=0.99 MACRO_MAPFEAT=1 MACRO_POLICY=nets/rl11/pol_gate.npz POTION_VALUE=10 HONEST_ROOT_NET=nets/exi1/rollout.npz HONEST_ROOT_C=5 HONEST_ROLLOUT_NET=nets/exi1/rollout.npz TRACE=1",
+   "seeds": 500,
+   "wins": 240,
+   "win_rate_pct": 48.0,
+   "avg_floor": 43.76,
+   "reached_act2": 491,
+   "reached_act3": 364,
+   "secs_per_seed_mean": 736.4,
+   "wall_secs": 26687,
+   "clairvoyant": false,
+   "deaths": {
+    "A1_boss": 4,
+    "A1_elite": 3,
+    "A1_other": 2,
+    "A2_monster": 35,
+    "A2_elite": 18,
+    "A2_boss": 72,
+    "A2_other": 2,
+    "A3": 124
    }
   }
  ]

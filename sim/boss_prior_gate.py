@@ -26,7 +26,10 @@ NET = os.environ.get("PRIOR_NET", "nets/exi1/rollout.npz")
 VARIANTS = [("base", {})] + [("c%g" % c, {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": c}) for c in (2.0, 5.0, 10.0, 20.0)] +            [("c5roll", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET})]
 if os.environ.get("PRIOR_CSWEEP"):   # c sweep around c=5, all with NET as root prior + play-out policy
     VARIANTS = [("base", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET})] +                [("c%groll" % c, {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": c, "_ROLL": NET}) for c in (3.0, 10.0)]
-if os.environ.get("PRIOR_2PLY"):   # 2-ply root search in boss fights (J=4 worlds, K2=16, top 3) vs 1-ply; also with boss gamma 0.99
+if os.environ.get("PRIOR_2PLY_SWEEP"):   # bigger 2-ply settings, all with boss gamma 0.99; base = the 2-ply that passed (4,16,3)
+    _t = lambda t: {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_2PLY_BOSS": t, "HONEST_GAMMA_BOSS": 0.99}
+    VARIANTS = [("base", _t((4, 16, 3))), ("w8", _t((8, 16, 3))), ("top5", _t((4, 32, 5)))]
+elif os.environ.get("PRIOR_2PLY"):   # 2-ply root search in boss fights (J=4 worlds, K2=16, top 3) vs 1-ply; also with boss gamma 0.99
     VARIANTS = [("base", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET}),
                 ("two", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_2PLY_BOSS": (4, 16, 3)}),
                 ("twog", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_2PLY_BOSS": (4, 16, 3), "HONEST_GAMMA_BOSS": 0.99})]
