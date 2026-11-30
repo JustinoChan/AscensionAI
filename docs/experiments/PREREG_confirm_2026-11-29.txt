@@ -1,0 +1,9 @@
+PRE-REGISTERED CONFIRMATORY TEST (written 2026-11-29 22:00 PT, before any confirm data exists)
+Seed set: 1000 fresh seeds, seed_i = 80021 + i*1000039, i = 0..999 (checked: never used in any earlier run).
+Arms (both run in full on the same seeds):
+  A = mainline: round 11 policy + honest K=64 + PV10 + exi1 root prior c=5 + exi1 play-outs (MAINLINE.env).
+  B = ONE candidate, fixed by this rule, decided from the 2-ply sweep (job 130, separate held-out boss seeds) only:
+      if the sweep's best setting beats (4,16,3) on its gate (p<0.25): that setting + HONEST_GAMMA_BOSS=0.99;
+      otherwise HONEST_2PLY_BOSS=4,16,3 + HONEST_GAMMA_BOSS=0.99.
+Test: exact two-sided McNemar on wins over these 1000 seeds ONLY, no pooling with eval500/eval500b/holdout, no interim
+looks used for decisions. Adopt B into MAINLINE.env iff p < 0.05 and B wins more.

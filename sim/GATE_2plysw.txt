@@ -1,0 +1,11 @@
+held-out boss fights (sim_logs/boss_2plysw_a2 + sim_logs/boss_2plysw_a3), identical starts, honest K=64 root: n=235
+  base    won 177 (75.3%)  HP left 0.366  potions left 0.62  196 s/fight
+  w8      won 183 (77.9%)  HP left 0.390  potions left 0.78  342 s/fight   vs base: flips 11/17 p=0.345
+  top5    won 181 (77.0%)  HP left 0.383  potions left 0.71  482 s/fight   vs base: flips 16/20 p=0.618
+  A2 AUTOMATON           n= 31  base 23  w8 23  top5 23
+  A2 CHAMP               n= 44  base 38  w8 39  top5 41
+  A2 COLLECTOR           n= 47  base 39  w8 38  top5 37
+  A3 AWAKENED_ONE        n= 39  base 29  w8 28  top5 29
+  A3 DONU_AND_DECA       n= 42  base 27  w8 29  top5 28
+  A3 TIME_EATER          n= 32  base 21  w8 26  top5 23
+BEST base
