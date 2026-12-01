@@ -139,6 +139,7 @@ HONEST_MCTS_BOSS = int(os.environ.get("HONEST_MCTS_BOSS", "0"))
 HONEST_VALUE_NET = os.environ.get("HONEST_VALUE_NET", "")
 HONEST_MCTS_CPUCT = float(os.environ.get("HONEST_MCTS_CPUCT", "10"))
 HONEST_MCTS_DEPTH = int(os.environ.get("HONEST_MCTS_DEPTH", "40"))
+HONEST_MCTS_POT_LEAF = float(os.environ.get("HONEST_MCTS_POT_LEAF", "0"))   # leaf value += this x potions still held (default off)
 # HONEST_ROOT_AS=<npz> (default off): the root prior pi comes from an afterstate scorer (exi_as.ASNet) instead of
 # HONEST_ROOT_NET: every legal action is played once in one sampled (determinized) copy and scored from the visible obs.
 HONEST_ROOT_AS = os.environ.get("HONEST_ROOT_AS", "")
@@ -613,6 +614,8 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                         lg = self._mlp(PL, x)[:n].astype(np.float64)
                         pr = np.exp(lg - lg.max()); P[path] = pr / pr.sum()
                         leaf_v = float(self._mlp(VL, x)[0]) * vsd + vmu
+                        if HONEST_MCTS_POT_LEAF:
+                            leaf_v += HONEST_MCTS_POT_LEAF * self._potion_slots()[0]
                         break
                     pr = P[path]; nt = Nn.get(path, 0); sq = math.sqrt(nt + 1)
                     best_a, best_u = 0, -1e18
@@ -843,6 +846,7 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                         q1.append((qa, a))
                     if qa > bq:
                         bq, best = qa, a
+                self._last_root = (list(legal), [sum(r) / len(r) for r in scores])
                 if two and len(q1) > 1:
                     best = self._two_ply(q1, lpi, use_pv, pv if use_pv else 0.0, pacts if use_pv else None, g_, cap_)
                 if HARVEST and not getattr(self, "_in_rollout", False):

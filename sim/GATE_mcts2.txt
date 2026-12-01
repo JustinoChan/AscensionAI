@@ -1,0 +1,11 @@
+held-out boss fights (sim_logs/boss_mcts2_a2 + sim_logs/boss_mcts2_a3), identical starts, honest K=64 root: n=241
+  base    won 202 (83.8%)  HP left 0.429  potions left 0.77  65 s/fight
+  twog    won 185 (76.8%)  HP left 0.414  potions left 0.75  218 s/fight   vs base: flips 22/5 p=0.002
+  mcts    won 133 (55.2%)  HP left 0.202  potions left 0.03  56 s/fight   vs base: flips 71/2 p=0.000
+  A2 AUTOMATON           n= 45  base 38  twog 35  mcts 26
+  A2 CHAMP               n= 39  base 36  twog 33  mcts 29
+  A2 COLLECTOR           n= 41  base 35  twog 31  mcts 27
+  A3 AWAKENED_ONE        n= 35  base 30  twog 32  mcts 9
+  A3 DONU_AND_DECA       n= 33  base 25  twog 21  mcts 15
+  A3 TIME_EATER          n= 48  base 38  twog 33  mcts 27
+BEST base
