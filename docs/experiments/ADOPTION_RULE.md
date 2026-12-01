@@ -1,0 +1,35 @@
+# Adoption rule: stack small wins, confirm weekly
+
+Justin decided this on 2026-11-30, replacing the earlier rule that every change needed a 1000-seed paired p<0.05.
+
+## Cheap changes
+
+A change is **cheap** if it adds at most about 15% to full-run eval time.
+
+A cheap change is adopted into `sim/MAINLINE.env` when both of these hold:
+
+1. **Fight gate.** It passes a paired held-out fight gate at p<0.25 (exact McNemar). The gate uses fresh seeds never used before, with identical starts and samples (`boss_prior_gate.py`).
+2. **No harm in full runs.** Its eval500 wins, and its eval500b wins where that already ran, are at least the mainline's on the same seeds.
+
+Cheap changes adopted this way are **unconfirmed** until the next weekly check.
+
+## Expensive changes
+
+An expensive change (more than about 15% extra eval time) still needs a **pre-registered fresh-seed confirmation at p<0.05**. Example: `sim_logs/PREREG_confirm.txt`.
+
+## Weekly check (every Monday)
+
+1. **Pre-register.** Before the run starts, log the seed formula and both configs to `sim_logs/PREREG_weekly_<date>.txt`. Each week uses a new seed formula that has never been used.
+2. **Run.** Run the current **stacked** mainline (B) against the **last confirmed** mainline (A, `sim/MAINLINE_CONFIRMED.env`) on 1000 fresh seeds, paired.
+3. **If B wins fewer games than A:** roll back the unconfirmed additions, newest first, and re-gate them.
+4. **Otherwise:** the stack becomes the new confirmed mainline (copied to `MAINLINE_CONFIRMED.env`), and its fresh-seed win rate becomes the official number.
+
+`weekly_trigger.sh`, called by the watchdog every 15 minutes, queues the check on Mondays from 08:00 PT. The first check is Monday 2026-12-07.
+
+## Log
+
+| date | change | evidence | status |
+|---|---|---|---|
+| 2026-11-23 | round 11 mainline (the confirmed baseline) | 1000 seeds: 466 vs 425, p=0.027 | confirmed |
+| 2026-11-30 | `HONEST_GAMMA_BOSS=0.99`: boss-fight discount 0.99 at the 1-ply root, zero extra compute | boss gate 179 vs 167 of 224, p=0.012; eval500 237 vs 232; eval500b 253 vs 234; holdout 74 vs 76 (n.s.) | adopted, unconfirmed |
+| 2026-11-30 | 2-ply boss search (4,16,3) + γ 0.99: expensive, about 3.4× per boss fight | decided only by the pre-registered confirm test (`PREREG_confirm.txt`, job 132) | pending |

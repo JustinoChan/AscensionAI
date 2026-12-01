@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-30 05:05",
+ "generated_at": "2026-12-01 04:08",
  "eval_seeds": "10007 + i*7919",
  "note": "Headless sts_lightspeed sim, Ironclad A0. clairvoyant = search replayed the true seed (saw future draws/rolls); honest = search samples hidden information.",
  "bucket_order": [
@@ -2467,6 +2467,56 @@
     "A2_boss": 21,
     "A2_other": 2,
     "A3": 31
+   }
+  },
+  {
+   "name": "confirm1000_main",
+   "description": "confirmatory: mainline, 1000 fresh seeds",
+   "group": "honest",
+   "env": "HONEST=1 HONEST_CPP=1 HONEST_K=64 MACRO_MAPFEAT=1 MACRO_POLICY=nets/rl11/pol_gate.npz POTION_VALUE=10 HONEST_ROOT_NET=nets/exi1/rollout.npz HONEST_ROOT_C=5 HONEST_ROLLOUT_NET=nets/exi1/rollout.npz TRACE=1",
+   "seeds": 1000,
+   "wins": 471,
+   "win_rate_pct": 47.1,
+   "avg_floor": 43.05,
+   "reached_act2": 973,
+   "reached_act3": 695,
+   "secs_per_seed_mean": 464.7,
+   "wall_secs": 33383,
+   "clairvoyant": false,
+   "deaths": {
+    "A1_boss": 16,
+    "A1_elite": 6,
+    "A1_other": 5,
+    "A2_monster": 76,
+    "A2_elite": 37,
+    "A2_boss": 162,
+    "A2_other": 3,
+    "A3": 224
+   }
+  },
+  {
+   "name": "confirm1000_cand",
+   "description": "confirmatory: 2-ply 4,16,3 + boss gamma 0.99, 1000 fresh seeds",
+   "group": "honest",
+   "env": "HONEST=1 HONEST_CPP=1 HONEST_K=64 HONEST_2PLY_BOSS=4,16,3 HONEST_GAMMA_BOSS=0.99 MACRO_MAPFEAT=1 MACRO_POLICY=nets/rl11/pol_gate.npz POTION_VALUE=10 HONEST_ROOT_NET=nets/exi1/rollout.npz HONEST_ROOT_C=5 HONEST_ROLLOUT_NET=nets/exi1/rollout.npz TRACE=1",
+   "seeds": 1000,
+   "wins": 495,
+   "win_rate_pct": 49.5,
+   "avg_floor": 43.35,
+   "reached_act2": 974,
+   "reached_act3": 720,
+   "secs_per_seed_mean": 687.7,
+   "wall_secs": 49541,
+   "clairvoyant": false,
+   "deaths": {
+    "A1_boss": 15,
+    "A1_elite": 6,
+    "A1_other": 5,
+    "A2_monster": 75,
+    "A2_elite": 47,
+    "A2_boss": 129,
+    "A2_other": 3,
+    "A3": 225
    }
   }
  ]

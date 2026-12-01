@@ -20,3 +20,6 @@ if [ -f nets/boss1/history.json ] && ! pgrep -f "boss_rl_train.py" > /dev/null; 
     setsid nohup ./boss_rl_run.sh > /dev/null 2>&1 < /dev/null &
   fi
 fi
+
+# weekly check scheduler (ADOPTION_RULE.md)
+[ -x ./weekly_trigger.sh ] && ./weekly_trigger.sh

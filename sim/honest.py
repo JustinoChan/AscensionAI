@@ -131,6 +131,14 @@ HONEST_GAMMA_ELITE = float(os.environ.get("HONEST_GAMMA_ELITE", "0"))      # sam
 HONEST_ROLL_CAP_ELITE = int(os.environ.get("HONEST_ROLL_CAP_ELITE", "0"))
 # HONEST_2PLY_BOSS="J,K2,TOP" (default off): 2-ply root search in BOSS fights only (see _two_ply).
 HONEST_2PLY_BOSS = tuple(int(x) for x in os.environ.get("HONEST_2PLY_BOSS", "").split(",")) if os.environ.get("HONEST_2PLY_BOSS") else ()
+# HONEST_MCTS_BOSS=<sims> + HONEST_VALUE_NET=<npz> (default off): honest information-set MCTS in BOSS fights only (see
+# _mcts_value): each simulation re-samples the hidden state (determinized copy), descends by PUCT with the root-prior net
+# (HONEST_ROOT_NET) as policy, expands one node, and evaluates it with the value net V(s) (no play-out). Reward along the
+# path = the play-out reward (HP delta + 0.5 x enemy damage, +-50 terminal), discounted by the boss gamma.
+HONEST_MCTS_BOSS = int(os.environ.get("HONEST_MCTS_BOSS", "0"))
+HONEST_VALUE_NET = os.environ.get("HONEST_VALUE_NET", "")
+HONEST_MCTS_CPUCT = float(os.environ.get("HONEST_MCTS_CPUCT", "10"))
+HONEST_MCTS_DEPTH = int(os.environ.get("HONEST_MCTS_DEPTH", "40"))
 # HONEST_ROOT_AS=<npz> (default off): the root prior pi comes from an afterstate scorer (exi_as.ASNet) instead of
 # HONEST_ROOT_NET: every legal action is played once in one sampled (determinized) copy and scored from the visible obs.
 HONEST_ROOT_AS = os.environ.get("HONEST_ROOT_AS", "")
@@ -561,6 +569,80 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                 pass
             return True
 
+        def _vnet_np(self):
+            import numpy as np
+            if self.__dict__.get("_vn_path") != HONEST_VALUE_NET:
+                z = np.load(HONEST_VALUE_NET)
+                self._vn = ([(z["l%d.weight" % i], z["l%d.bias" % i]) for i in range(3)], float(z["mu"]), float(z["sd"]))
+                self._vn_path = HONEST_VALUE_NET
+            return self._vn
+
+        def _mlp(self, L, x):
+            import numpy as np
+            h = x
+            for li, (W, b) in enumerate(L):
+                h = h @ W.T + b
+                if li < len(L) - 1:
+                    h = 0.5 * h * (1.0 + np.tanh(0.7978845608 * (h + 0.044715 * h ** 3)))
+            return h
+
+        def _mcts_value(self, sims):
+            """Honest IS-MCTS with value-net leaves (BOSS fights). Tree nodes are keyed by the action-index path; a node's
+            prior and value are computed in whichever sampled world first reaches it. Returns the most-visited root action."""
+            import math
+            import numpy as np
+            e = self.env
+            g_ = HONEST_GAMMA_BOSS or GAMMA
+            VL, vmu, vsd = self._vnet_np()
+            if self.__dict__.get("_root_path") != HONEST_ROOT_NET or self.__dict__.get("_root_L") is None:
+                self._root_logpi_net()
+            PL = self._root_L
+            snap = self._hsnap()
+            P, N, W = {}, {}, {}              # P[path] = prior array; N/W[(path, a)] = visits / total return
+            Nn = {}
+            n_root = min(len(e.bc.get_possible_actions()), 128)
+            if n_root <= 1:
+                return 0
+            for sim in range(sims):
+                self._hload(snap, self._hdet(20011 + sim))
+                path, rews, leaf_v, edges = (), [], 0.0, []
+                for depth in range(HONEST_MCTS_DEPTH):
+                    n = min(len(e.bc.get_possible_actions()), 128)
+                    if path not in P:                       # expand + evaluate
+                        x = self._obs1235().astype(np.float32)
+                        lg = self._mlp(PL, x)[:n].astype(np.float64)
+                        pr = np.exp(lg - lg.max()); P[path] = pr / pr.sum()
+                        leaf_v = float(self._mlp(VL, x)[0]) * vsd + vmu
+                        break
+                    pr = P[path]; nt = Nn.get(path, 0); sq = math.sqrt(nt + 1)
+                    best_a, best_u = 0, -1e18
+                    for a in range(n):
+                        na = N.get((path, a), 0); q = W[(path, a)] / na if na else 0.0
+                        u = q + HONEST_MCTS_CPUCT * (pr[a] if a < len(pr) else 1.0 / n) * sq / (1 + na)
+                        if u > best_u:
+                            best_u, best_a = u, a
+                    hp0 = int(e.bc.player.cur_hp); eh0 = e._enemy_hp()
+                    pot = POTION_VALUE > 0 and self._is_potion(best_a)
+                    e.step(int(best_a))
+                    inc = e.in_combat and e.bc is not None and e.gc.outcome == slaythespire.GameOutcome.UNDECIDED
+                    hp1 = int(e.bc.player.cur_hp) if inc else int(e.gc.cur_hp)
+                    eh1 = e._enemy_hp() if inc else 0
+                    r = (hp1 - hp0) + 0.5 * max(0, eh0 - eh1) - (POTION_VALUE if pot else 0.0)   # potion exchange rate, as at 1-ply
+                    edges.append((path, best_a)); path = path + (best_a,)
+                    if not inc:
+                        r += (-50.0 if e.gc.outcome == slaythespire.GameOutcome.PLAYER_LOSS else 50.0)
+                        rews.append(r); leaf_v = 0.0
+                        break
+                    rews.append(r)
+                ret = leaf_v
+                for (pth, a), r in zip(reversed(edges), reversed(rews)):
+                    ret = r + g_ * ret
+                    N[(pth, a)] = N.get((pth, a), 0) + 1; W[(pth, a)] = W.get((pth, a), 0.0) + ret
+                    Nn[pth] = Nn.get(pth, 0) + 1
+            self._hload(snap)
+            self._mcts_root = [N.get(((), a), 0) for a in range(n_root)]     # root visit counts (AlphaZero policy target)
+            return int(max(range(n_root), key=lambda a: (N.get(((), a), 0), W.get(((), a), 0.0))))
+
         def _two_ply(self, q1, lpi, use_pv, pv, pacts, g_, cap_):
             """HONEST_2PLY_BOSS=J,K2,TOP: re-score the TOP 1-ply candidates a by r(a) + g * max_b Q(b): play a in J sampled
             (determinized) worlds, then run the 1-ply search (K2 sampled worlds per b) from each after-state. Same reward as
@@ -691,6 +773,8 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
             if HONEST_ENGINE_BY_ACT:
                 act = int(self.env.gc.act)
                 engine = HONEST_ENGINE_BY_ACT[min(act, len(HONEST_ENGINE_BY_ACT)) - 1]
+            if HONEST_MCTS_BOSS and HONEST_VALUE_NET and room == "BOSS" and not getattr(self, "_in_rollout", False):
+                return self._mcts_value(HONEST_MCTS_BOSS)
             if HONEST_ENGINE_BOSS == "mcts" and room == "BOSS" and not getattr(self, "_in_rollout", False):
                 return self._mcts_action(MCTS_TREES_BOSS or MCTS_TREES or K, MCTS_SIMS_BY_ROOM.get(room, MCTS_SIMS))
             if engine == "mcts" and not getattr(self, "_in_rollout", False):
