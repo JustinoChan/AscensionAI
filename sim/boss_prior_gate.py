@@ -26,7 +26,18 @@ NET = os.environ.get("PRIOR_NET", "nets/exi1/rollout.npz")
 VARIANTS = [("base", {})] + [("c%g" % c, {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": c}) for c in (2.0, 5.0, 10.0, 20.0)] +            [("c5roll", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET})]
 if os.environ.get("PRIOR_CSWEEP"):   # c sweep around c=5, all with NET as root prior + play-out policy
     VARIANTS = [("base", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET})] +                [("c%groll" % c, {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": c, "_ROLL": NET}) for c in (3.0, 10.0)]
-if os.environ.get("PRIOR_2PLY_SWEEP"):   # bigger 2-ply settings, all with boss gamma 0.99; base = the 2-ply that passed (4,16,3)
+if os.environ.get("PRIOR_AZ"):   # AlphaZero loop pair gate: MCTS with the new value/policy nets vs MCTS with the previous ones
+    _v0, _p0, _v1, _p1 = os.environ["PRIOR_AZ"].split(",")
+    _S = int(os.environ.get("PRIOR_MCTS_SIMS", "400"))
+    _mk = lambda v, p: {"HONEST_ROOT_NET": p, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_MCTS_BOSS": _S, "HONEST_VALUE_NET": v, "HONEST_GAMMA_BOSS": 0.99}
+    VARIANTS = [("base", _mk(_v0, _p0)), ("mcts", _mk(_v1, _p1))]
+elif os.environ.get("PRIOR_MCTS"):   # value-net IS-MCTS vs 2-ply (4,16,3)+gamma 0.99 vs 1-ply mainline (all exi1 prior c=5 + play-outs)
+    _VN = os.environ["PRIOR_MCTS"]; _S = int(os.environ.get("PRIOR_MCTS_SIMS", "300"))
+    _m = {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET}
+    _b = dict(_m, HONEST_GAMMA_BOSS=0.99) if os.environ.get("PRIOR_MCTS_BASEG") else dict(_m)   # new mainline = 1-ply + gamma 0.99
+    VARIANTS = [("base", _b), ("twog", dict(_m, HONEST_2PLY_BOSS=(4, 16, 3), HONEST_GAMMA_BOSS=0.99)),
+                ("mcts", dict(_m, HONEST_MCTS_BOSS=_S, HONEST_VALUE_NET=_VN, HONEST_GAMMA_BOSS=0.99))]
+elif os.environ.get("PRIOR_2PLY_SWEEP"):   # bigger 2-ply settings, all with boss gamma 0.99; base = the 2-ply that passed (4,16,3)
     _t = lambda t: {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_2PLY_BOSS": t, "HONEST_GAMMA_BOSS": 0.99}
     VARIANTS = [("base", _t((4, 16, 3))), ("w8", _t((8, 16, 3))), ("top5", _t((4, 32, 5)))]
 elif os.environ.get("PRIOR_2PLY"):   # 2-ply root search in boss fights (J=4 worlds, K2=16, top 3) vs 1-ply; also with boss gamma 0.99
