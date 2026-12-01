@@ -32,4 +32,14 @@ An expensive change (more than about 15% extra eval time) still needs a **pre-re
 |---|---|---|---|
 | 2026-11-23 | round 11 mainline (the confirmed baseline) | 1000 seeds: 466 vs 425, p=0.027 | confirmed |
 | 2026-11-30 | `HONEST_GAMMA_BOSS=0.99`: boss-fight discount 0.99 at the 1-ply root, zero extra compute | boss gate 179 vs 167 of 224, p=0.012; eval500 237 vs 232; eval500b 253 vs 234; holdout 74 vs 76 (n.s.) | adopted, unconfirmed |
-| 2026-11-30 | 2-ply boss search (4,16,3) + γ 0.99: expensive, about 3.4× per boss fight | decided only by the pre-registered confirm test (`PREREG_confirm.txt`, job 132) | pending |
+| 2026-11-30 | 2-ply boss search (4,16,3) + γ 0.99: expensive, about 3.4× per boss fight | decided only by the pre-registered confirm test (`PREREG_confirm.txt`, job 132) | **not adopted** (2026-12-01) |
+
+## Results
+
+**2026-12-01, pre-registered confirm test (job 132).** 1000 fresh seeds (80021 + i·1000039), paired:
+- A, the confirmed mainline: **471/1000 (47.1%)**. This is the first unbiased win rate on never-used seeds.
+- B, 2-ply (4,16,3) + γ 0.99: **495/1000 (49.5%)**.
+- Flips 122/146, exact McNemar **p=0.160**.
+- B scored higher, but p ≥ 0.05, so it is **not adopted**.
+
+The gain is about the size of γ 0.99 alone (+24/1000 on eval500 + eval500b). In the MCTS gate (job 136), on fresh held-out bosses, 2-ply + γ scored below 1-ply + γ: 181 vs 198 of 236, p=0.002. So 2-ply adds nothing beyond the boss discount, which is already stacked.
