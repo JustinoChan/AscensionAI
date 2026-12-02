@@ -139,7 +139,8 @@ HONEST_MCTS_BOSS = int(os.environ.get("HONEST_MCTS_BOSS", "0"))
 HONEST_VALUE_NET = os.environ.get("HONEST_VALUE_NET", "")
 HONEST_MCTS_CPUCT = float(os.environ.get("HONEST_MCTS_CPUCT", "10"))
 HONEST_MCTS_DEPTH = int(os.environ.get("HONEST_MCTS_DEPTH", "40"))
-HONEST_MCTS_POT_LEAF = float(os.environ.get("HONEST_MCTS_POT_LEAF", "0"))   # leaf value += this x potions still held (default off)
+HONEST_MCTS_POT_LEAF = float(os.environ.get("HONEST_MCTS_POT_LEAF", "0"))
+HONEST_MCTS_LEAF_K = int(os.environ.get("HONEST_MCTS_LEAF_K", "0"))   # >0: leaf value from K short C++ play-outs instead of V   # leaf value += this x potions still held (default off)
 # HONEST_ROOT_AS=<npz> (default off): the root prior pi comes from an afterstate scorer (exi_as.ASNet) instead of
 # HONEST_ROOT_NET: every legal action is played once in one sampled (determinized) copy and scored from the visible obs.
 HONEST_ROOT_AS = os.environ.get("HONEST_ROOT_AS", "")
@@ -594,7 +595,7 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
             import numpy as np
             e = self.env
             g_ = HONEST_GAMMA_BOSS or GAMMA
-            VL, vmu, vsd = self._vnet_np()
+            VL, vmu, vsd = self._vnet_np() if HONEST_VALUE_NET else (None, 0.0, 1.0)
             if self.__dict__.get("_root_path") != HONEST_ROOT_NET or self.__dict__.get("_root_L") is None:
                 self._root_logpi_net()
             PL = self._root_L
@@ -613,7 +614,14 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                         x = self._obs1235().astype(np.float32)
                         lg = self._mlp(PL, x)[:n].astype(np.float64)
                         pr = np.exp(lg - lg.max()); P[path] = pr / pr.sum()
-                        leaf_v = float(self._mlp(VL, x)[0]) * vsd + vmu
+                        if HONEST_MCTS_LEAF_K:              # leaf = short C++ play-outs of the prior's greedy move (no value net)
+                            ag = int(np.argmax(lg))
+                            last = getattr(e, "_last", None)
+                            sc, _ = slaythespire.rollout_qb(e.gc, e.bc, [ag], [self._hdet(30011 + k) for k in range(HONEST_MCTS_LEAF_K)],
+                                                            self._cnet(), 0, g_, ROLL_CAP, False, [] if last is None else [int(v) for v in last])
+                            leaf_v = sum(sc[0]) / len(sc[0])
+                        else:
+                            leaf_v = float(self._mlp(VL, x)[0]) * vsd + vmu
                         if HONEST_MCTS_POT_LEAF:
                             leaf_v += HONEST_MCTS_POT_LEAF * self._potion_slots()[0]
                         break
@@ -776,7 +784,7 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
             if HONEST_ENGINE_BY_ACT:
                 act = int(self.env.gc.act)
                 engine = HONEST_ENGINE_BY_ACT[min(act, len(HONEST_ENGINE_BY_ACT)) - 1]
-            if HONEST_MCTS_BOSS and HONEST_VALUE_NET and room == "BOSS" and not getattr(self, "_in_rollout", False):
+            if HONEST_MCTS_BOSS and (HONEST_VALUE_NET or HONEST_MCTS_LEAF_K) and room == "BOSS" and not getattr(self, "_in_rollout", False):
                 return self._mcts_value(HONEST_MCTS_BOSS)
             if HONEST_ENGINE_BOSS == "mcts" and room == "BOSS" and not getattr(self, "_in_rollout", False):
                 return self._mcts_action(MCTS_TREES_BOSS or MCTS_TREES or K, MCTS_SIMS_BY_ROOM.get(room, MCTS_SIMS))
