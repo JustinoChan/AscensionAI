@@ -1,0 +1,10 @@
+held-out boss fights (sim_logs/boss_mroll_a2 + sim_logs/boss_mroll_a3), identical starts, honest K=64 root: n=236
+  base    won 171 (72.5%)  HP left 0.350  potions left 0.59  66 s/fight
+  mcts    won 130 (55.1%)  HP left 0.207  potions left 0.00  83 s/fight   vs base: flips 49/8 p=0.000
+  A2 AUTOMATON           n= 46  base 37  mcts 31
+  A2 CHAMP               n= 36  base 28  mcts 24
+  A2 COLLECTOR           n= 43  base 31  mcts 28
+  A3 AWAKENED_ONE        n= 40  base 28  mcts 17
+  A3 DONU_AND_DECA       n= 37  base 24  mcts 14
+  A3 TIME_EATER          n= 34  base 23  mcts 16
+BEST base
