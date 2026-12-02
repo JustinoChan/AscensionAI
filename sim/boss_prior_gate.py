@@ -26,7 +26,11 @@ NET = os.environ.get("PRIOR_NET", "nets/exi1/rollout.npz")
 VARIANTS = [("base", {})] + [("c%g" % c, {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": c}) for c in (2.0, 5.0, 10.0, 20.0)] +            [("c5roll", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET})]
 if os.environ.get("PRIOR_CSWEEP"):   # c sweep around c=5, all with NET as root prior + play-out policy
     VARIANTS = [("base", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET})] +                [("c%groll" % c, {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": c, "_ROLL": NET}) for c in (3.0, 10.0)]
-if os.environ.get("PRIOR_AZ1P"):   # strong-player nets: 1-ply + gamma (base) vs MCTS(new V, exi1) vs MCTS(new V, new pi, potion leaf)
+if os.environ.get("PRIOR_MCTS_ROLL"):   # MCTS with short C++ play-out leaves (no value net) vs 1-ply + gamma 0.99
+    _S, _K = (int(x) for x in os.environ["PRIOR_MCTS_ROLL"].split(","))
+    _m = {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_GAMMA_BOSS": 0.99}
+    VARIANTS = [("base", dict(_m)), ("mcts", dict(_m, HONEST_MCTS_BOSS=_S, HONEST_VALUE_NET="", HONEST_MCTS_LEAF_K=_K, HONEST_MCTS_POT_LEAF=0.0))]
+elif os.environ.get("PRIOR_AZ1P"):   # strong-player nets: 1-ply + gamma (base) vs MCTS(new V, exi1) vs MCTS(new V, new pi, potion leaf)
     _v1, _p1 = os.environ["PRIOR_AZ1P"].split(","); _S = int(os.environ.get("PRIOR_MCTS_SIMS", "400"))
     _mk = lambda v, p, pl: {"HONEST_ROOT_NET": p, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_MCTS_BOSS": _S, "HONEST_VALUE_NET": v,
                             "HONEST_GAMMA_BOSS": 0.99, "HONEST_MCTS_POT_LEAF": pl}
