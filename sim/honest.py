@@ -143,7 +143,8 @@ HONEST_MCTS_POT_LEAF = float(os.environ.get("HONEST_MCTS_POT_LEAF", "0"))
 HONEST_MCTS_LEAF_K = int(os.environ.get("HONEST_MCTS_LEAF_K", "0"))
 HONEST_MCTS_ROOTSEL = os.environ.get("HONEST_MCTS_ROOTSEL", "0") == "1"
 HONEST_MCTS_TOPK = os.environ.get("HONEST_MCTS_TOPK", "0") == "1"
-HONEST_MCTS_NODE_PRIOR = os.environ.get("HONEST_MCTS_NODE_PRIOR", "0") == "1"   # c*log pi in every node's selection value   # restrict root children to 1-ply's top-K pruned set   # final root choice by mean Q + c log pi (default: visits)   # >0: leaf value from K short C++ play-outs instead of V   # leaf value += this x potions still held (default off)
+HONEST_MCTS_NODE_PRIOR = os.environ.get("HONEST_MCTS_NODE_PRIOR", "0") == "1"
+HONEST_MCTS_ROOT_EQUAL = os.environ.get("HONEST_MCTS_ROOT_EQUAL", "0") == "1"   # round-robin root children (equal samples, like 1-ply)   # c*log pi in every node's selection value   # restrict root children to 1-ply's top-K pruned set   # final root choice by mean Q + c log pi (default: visits)   # >0: leaf value from K short C++ play-outs instead of V   # leaf value += this x potions still held (default off)
 # HONEST_ROOT_AS=<npz> (default off): the root prior pi comes from an afterstate scorer (exi_as.ASNet) instead of
 # HONEST_ROOT_NET: every legal action is played once in one sampled (determinized) copy and scored from the visible obs.
 HONEST_ROOT_AS = os.environ.get("HONEST_ROOT_AS", "")
@@ -651,7 +652,11 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                         break
                     pr = P[path]; nt = Nn.get(path, 0); sq = math.sqrt(nt + 1)
                     best_a, best_u = 0, -1e18
-                    for a in range(n):
+                    if HONEST_MCTS_ROOT_EQUAL and not path:      # equal visits for root children (round-robin), PUCT below
+                        cand = [a for a in range(n) if allowed is None or a in allowed]
+                        best_a = min(cand, key=lambda a: (N.get((path, a), 0), -pr[a] if a < len(pr) else 0.0))
+                        best_u = 0.0
+                    for a in (range(n) if not (HONEST_MCTS_ROOT_EQUAL and not path) else []):
                         if allowed is not None and not path and a not in allowed:
                             continue
                         na = N.get((path, a), 0); q = W[(path, a)] / na if na else 0.0

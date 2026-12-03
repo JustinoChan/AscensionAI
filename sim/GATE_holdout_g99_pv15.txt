@@ -1,0 +1,20 @@
+A = holdout_K64
+B = holdout_g99_pv15
+shared seeds: 150
+wins   A   7 (4.7%, 95% CI 2.3-9.3%)   B  81 (54.0%, 95% CI 46.0-61.8%)
+win flips: A-only 1, B-only 75  -> exact McNemar p = 0.000
+avg floor A 26.67  B 42.39   paired diff B-A = +15.73  (bootstrap 95% CI +13.31 .. +18.10)  *
+
+outcome          A     B    B-A
+WIN              7    81    +74
+A1_boss         12     4     -8
+A1_elite         5     1     -4
+A1_other         5     3     -2
+A2_monster      52     8    -44
+A2_elite        30     8    -22
+A2_boss         24    25     +1
+A2_other         0     2     +2
+A3              15    18     +3
+wins   A   9 (6.0%, 95% CI 3.2-11.0%)   B  81 (54.0%, 95% CI 46.0-61.8%)
+win flips: A-only 2, B-only 74  -> exact McNemar p = 0.000
+avg floor A 32.72  B 42.39   paired diff B-A = +9.67  (bootstrap 95% CI +7.33 .. +12.05)  *

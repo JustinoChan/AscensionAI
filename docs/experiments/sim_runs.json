@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-02 16:47",
+ "generated_at": "2026-12-03 01:06",
  "eval_seeds": "10007 + i*7919",
  "note": "Headless sts_lightspeed sim, Ironclad A0. clairvoyant = search replayed the true seed (saw future draws/rolls); honest = search samples hidden information.",
  "bucket_order": [
@@ -2542,6 +2542,82 @@
     "A2_boss": 70,
     "A2_other": 2,
     "A3": 107
+   }
+  },
+  {
+   "name": "holdout_g99_pv15",
+   "description": "holdout-150: nets/rl11/pol_gate.npz + honest K=64",
+   "group": "honest",
+   "env": "HONEST=1 HONEST_CPP=1 HONEST_K=64 MACRO_POLICY=nets/rl11/pol_gate.npz TRACE=1 MACRO_MAPFEAT=1 HONEST_ROOT_NET=nets/exi1/rollout.npz HONEST_ROOT_C=5 HONEST_ROLLOUT_NET=nets/exi1/rollout.npz HONEST_GAMMA_BOSS=0.99 POTION_VALUE=15",
+   "seeds": 150,
+   "wins": 81,
+   "win_rate_pct": 54.0,
+   "avg_floor": 42.39,
+   "reached_act2": 142,
+   "reached_act3": 99,
+   "secs_per_seed_mean": 513.5,
+   "wall_secs": 5723,
+   "clairvoyant": false,
+   "deaths": {
+    "A1_boss": 4,
+    "A1_elite": 1,
+    "A1_other": 3,
+    "A2_monster": 8,
+    "A2_elite": 8,
+    "A2_boss": 25,
+    "A2_other": 2,
+    "A3": 18
+   }
+  },
+  {
+   "name": "holdout_g99_pv20",
+   "description": "holdout-150: nets/rl11/pol_gate.npz + honest K=64",
+   "group": "honest",
+   "env": "HONEST=1 HONEST_CPP=1 HONEST_K=64 MACRO_POLICY=nets/rl11/pol_gate.npz TRACE=1 MACRO_MAPFEAT=1 HONEST_ROOT_NET=nets/exi1/rollout.npz HONEST_ROOT_C=5 HONEST_ROLLOUT_NET=nets/exi1/rollout.npz HONEST_GAMMA_BOSS=0.99 POTION_VALUE=20",
+   "seeds": 150,
+   "wins": 69,
+   "win_rate_pct": 46.0,
+   "avg_floor": 41.26,
+   "reached_act2": 141,
+   "reached_act3": 94,
+   "secs_per_seed_mean": 467.2,
+   "wall_secs": 5234,
+   "clairvoyant": false,
+   "deaths": {
+    "A1_boss": 4,
+    "A1_elite": 2,
+    "A1_other": 3,
+    "A2_monster": 13,
+    "A2_elite": 6,
+    "A2_boss": 25,
+    "A2_other": 3,
+    "A3": 25
+   }
+  },
+  {
+   "name": "eval500_g99_pv15",
+   "description": "stacked mainline with POTION_VALUE=15 (screened on holdout), full eval500",
+   "group": "honest",
+   "env": "HONEST=1 HONEST_CPP=1 HONEST_K=64 MACRO_POLICY=nets/rl11/pol_gate.npz MACRO_MAPFEAT=1 HONEST_ROOT_NET=nets/exi1/rollout.npz HONEST_ROOT_C=5 HONEST_ROLLOUT_NET=nets/exi1/rollout.npz HONEST_GAMMA_BOSS=0.99 POTION_VALUE=15 TRACE=1",
+   "seeds": 500,
+   "wins": 230,
+   "win_rate_pct": 46.0,
+   "avg_floor": 41.93,
+   "reached_act2": 472,
+   "reached_act3": 338,
+   "secs_per_seed_mean": 500.9,
+   "wall_secs": 18844,
+   "clairvoyant": false,
+   "deaths": {
+    "A1_boss": 13,
+    "A1_elite": 9,
+    "A1_other": 5,
+    "A2_monster": 45,
+    "A2_elite": 20,
+    "A2_boss": 65,
+    "A2_other": 4,
+    "A3": 108,
+    "timeout": 1
    }
   }
  ]
