@@ -1,0 +1,11 @@
+held-out boss fights (sim_logs/boss_pvb_a2 + sim_logs/boss_pvb_a3), identical starts, honest K=64 root: n=214
+  base    won 168 (78.5%)  HP left 0.368  potions left 0.68  74 s/fight
+  pv3z    won 166 (77.6%)  HP left 0.381  potions left 0.40  69 s/fight   vs base: flips 3/1 p=0.625
+  pv23    won 167 (78.0%)  HP left 0.406  potions left 0.14  67 s/fight   vs base: flips 6/5 p=1.000
+  A2 AUTOMATON           n= 33  base 30  pv3z 30  pv23 31
+  A2 CHAMP               n= 41  base 31  pv3z 31  pv23 31
+  A2 COLLECTOR           n= 47  base 35  pv3z 35  pv23 35
+  A3 AWAKENED_ONE        n= 26  base 20  pv3z 18  pv23 18
+  A3 DONU_AND_DECA       n= 41  base 33  pv3z 33  pv23 33
+  A3 TIME_EATER          n= 26  base 19  pv3z 19  pv23 19
+BEST base
