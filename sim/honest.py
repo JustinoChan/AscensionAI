@@ -140,7 +140,10 @@ HONEST_VALUE_NET = os.environ.get("HONEST_VALUE_NET", "")
 HONEST_MCTS_CPUCT = float(os.environ.get("HONEST_MCTS_CPUCT", "10"))
 HONEST_MCTS_DEPTH = int(os.environ.get("HONEST_MCTS_DEPTH", "40"))
 HONEST_MCTS_POT_LEAF = float(os.environ.get("HONEST_MCTS_POT_LEAF", "0"))
-HONEST_MCTS_LEAF_K = int(os.environ.get("HONEST_MCTS_LEAF_K", "0"))   # >0: leaf value from K short C++ play-outs instead of V   # leaf value += this x potions still held (default off)
+HONEST_MCTS_LEAF_K = int(os.environ.get("HONEST_MCTS_LEAF_K", "0"))
+HONEST_MCTS_ROOTSEL = os.environ.get("HONEST_MCTS_ROOTSEL", "0") == "1"
+HONEST_MCTS_TOPK = os.environ.get("HONEST_MCTS_TOPK", "0") == "1"
+HONEST_MCTS_NODE_PRIOR = os.environ.get("HONEST_MCTS_NODE_PRIOR", "0") == "1"   # c*log pi in every node's selection value   # restrict root children to 1-ply's top-K pruned set   # final root choice by mean Q + c log pi (default: visits)   # >0: leaf value from K short C++ play-outs instead of V   # leaf value += this x potions still held (default off)
 # HONEST_ROOT_AS=<npz> (default off): the root prior pi comes from an afterstate scorer (exi_as.ASNet) instead of
 # HONEST_ROOT_NET: every legal action is played once in one sampled (determinized) copy and scored from the visible obs.
 HONEST_ROOT_AS = os.environ.get("HONEST_ROOT_AS", "")
@@ -605,9 +608,30 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
             n_root = min(len(e.bc.get_possible_actions()), 128)
             if n_root <= 1:
                 return 0
+            allowed = None
+            if HONEST_MCTS_TOPK:      # same root candidate pruning as 1-ply: top-TOPK by the varN prior over the legal mask
+                m0 = self._mask(); lg0 = [i for i in range(128) if m0[i]]
+                tk = TOPK if not HONEST_TOPK else HONEST_TOPK
+                if len(lg0) > tk:
+                    pr0 = self.net.logits(self._obs1235(), m0)
+                    allowed = set(sorted(lg0, key=lambda a: pr0[a], reverse=True)[:tk])
+            def leaf_eval(n):
+                x = self._obs1235().astype(np.float32)
+                lg = self._mlp(PL, x)[:n].astype(np.float64)
+                if HONEST_MCTS_LEAF_K:
+                    last = getattr(e, "_last", None)
+                    sc, _ = slaythespire.rollout_qb(e.gc, e.bc, [int(np.argmax(lg))], [self._hdet(30011 + k) for k in range(HONEST_MCTS_LEAF_K)],
+                                                    self._cnet(), 0, g_, ROLL_CAP, False, [] if last is None else [int(v) for v in last])
+                    v = sum(sc[0]) / len(sc[0])
+                else:
+                    v = float(self._mlp(VL, x)[0]) * vsd + vmu
+                if HONEST_MCTS_POT_LEAF:
+                    v += HONEST_MCTS_POT_LEAF * self._potion_slots()[0]
+                return lg, v
+
             for sim in range(sims):
                 self._hload(snap, self._hdet(20011 + sim))
-                path, rews, leaf_v, edges = (), [], 0.0, []
+                path, rews, leaf_v, edges, done = (), [], 0.0, [], False
                 for depth in range(HONEST_MCTS_DEPTH):
                     n = min(len(e.bc.get_possible_actions()), 128)
                     if path not in P:                       # expand + evaluate
@@ -628,7 +652,11 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                     pr = P[path]; nt = Nn.get(path, 0); sq = math.sqrt(nt + 1)
                     best_a, best_u = 0, -1e18
                     for a in range(n):
+                        if allowed is not None and not path and a not in allowed:
+                            continue
                         na = N.get((path, a), 0); q = W[(path, a)] / na if na else 0.0
+                        if HONEST_MCTS_NODE_PRIOR and na:     # the 1-ply root score term at every node: + c * log pi(a)
+                            q += HONEST_ROOT_C * math.log(max(pr[a] if a < len(pr) else 1.0 / n, 1e-9))
                         u = q + HONEST_MCTS_CPUCT * (pr[a] if a < len(pr) else 1.0 / n) * sq / (1 + na)
                         if u > best_u:
                             best_u, best_a = u, a
@@ -642,9 +670,13 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                     edges.append((path, best_a)); path = path + (best_a,)
                     if not inc:
                         r += (-50.0 if e.gc.outcome == slaythespire.GameOutcome.PLAYER_LOSS else 50.0)
-                        rews.append(r); leaf_v = 0.0
+                        rews.append(r); leaf_v = 0.0; done = True
                         break
                     rews.append(r)
+                else:                                       # depth cap reached: evaluate the leaf (was: 0, a bug)
+                    if e.in_combat and e.bc is not None:
+                        leaf_v = leaf_eval(min(len(e.bc.get_possible_actions()), 128))[1]
+                    done = True
                 ret = leaf_v
                 for (pth, a), r in zip(reversed(edges), reversed(rews)):
                     ret = r + g_ * ret
@@ -652,6 +684,10 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                     Nn[pth] = Nn.get(pth, 0) + 1
             self._hload(snap)
             self._mcts_root = [N.get(((), a), 0) for a in range(n_root)]     # root visit counts (AlphaZero policy target)
+            if HONEST_MCTS_ROOTSEL:     # final choice = the 1-ply root score: mean return (PV already charged) + c * log pi
+                lpi = self._root_logpi_net()
+                vis = [a for a in range(n_root) if N.get(((), a), 0) > 0]
+                return int(max(vis, key=lambda a: W[((), a)] / N[((), a)] + HONEST_ROOT_C * (lpi[a] if a < len(lpi) else -20.0)))
             return int(max(range(n_root), key=lambda a: (N.get(((), a), 0), W.get(((), a), 0.0))))
 
         def _two_ply(self, q1, lpi, use_pv, pv, pacts, g_, cap_):
