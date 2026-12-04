@@ -1,0 +1,19 @@
+held-out boss fights (sim_logs/boss_mfix_a2 + sim_logs/boss_mfix_a3), identical starts, honest K=64 root: n=239
+  base    won 171 (71.5%)  HP left 0.357  potions left 0.65  65 s/fight
+  mcts    won 175 (73.2%)  HP left 0.354  potions left 0.61  216 s/fight   vs base: flips 15/19 p=0.608
+  mcts0   won 181 (75.7%)  HP left 0.384  potions left 0.46  166 s/fight   vs base: flips 14/24 p=0.143
+  A2 AUTOMATON           n= 43  base 33  mcts 32  mcts0 35
+  A2 CHAMP               n= 28  base 22  mcts 23  mcts0 22
+  A2 COLLECTOR           n= 44  base 33  mcts 37  mcts0 39
+  A3 AWAKENED_ONE        n= 39  base 24  mcts 25  mcts0 26
+  A3 DONU_AND_DECA       n= 40  base 29  mcts 25  mcts0 25
+  A3 TIME_EATER          n= 45  base 30  mcts 33  mcts0 34
+BEST mcts0
+A = eval500_rl15_main
+B = eval500_mfix_d40
+shared seeds: 500
+wins   A 257 (51.4%, 95% CI 47.0-55.8%)   B 244 (48.8%, 95% CI 44.4-53.2%)
+win flips: A-only 65, B-only 52  -> exact McNemar p = 0.267
+avg floor A 43.70  B 43.36   paired diff B-A = -0.34  (bootstrap 95% CI -1.14 .. +0.44)
+
+outcome          A     B    B-A
