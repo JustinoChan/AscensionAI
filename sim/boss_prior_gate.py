@@ -26,7 +26,12 @@ NET = os.environ.get("PRIOR_NET", "nets/exi1/rollout.npz")
 VARIANTS = [("base", {})] + [("c%g" % c, {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": c}) for c in (2.0, 5.0, 10.0, 20.0)] +            [("c5roll", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET})]
 if os.environ.get("PRIOR_CSWEEP"):   # c sweep around c=5, all with NET as root prior + play-out policy
     VARIANTS = [("base", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET})] +                [("c%groll" % c, {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": c, "_ROLL": NET}) for c in (3.0, 10.0)]
-if os.environ.get("PRIOR_PVBOSS"):   # boss potion value under the stacked mainline: PV x0 at the final (Act 3) boss; x0.5 Act 2 + x0 Act 3
+if os.environ.get("PRIOR_MCTS_FIXED"):   # debugged MCTS (equal root visits, root-score pick, root top-K, no deep potions, play-out leaves)
+    _m = {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_GAMMA_BOSS": 0.99}
+    _t = dict(_m, HONEST_MCTS_BOSS=200, HONEST_MCTS_LEAF_K=4, HONEST_VALUE_NET="", HONEST_MCTS_ROOTSEL=True, HONEST_MCTS_TOPK=True,
+              HONEST_MCTS_ROOT_EQUAL=True, HONEST_MCTS_NOPOT_DEEP=True)
+    VARIANTS = [("base", dict(_m)), ("mcts", dict(_t, HONEST_MCTS_DEPTH=3)), ("mcts0", dict(_t, HONEST_MCTS_DEPTH=40))]
+elif os.environ.get("PRIOR_PVBOSS"):   # boss potion value under the stacked mainline: PV x0 at the final (Act 3) boss; x0.5 Act 2 + x0 Act 3
     _m = {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_GAMMA_BOSS": 0.99}
     VARIANTS = [("base", dict(_m)), ("pv3z", dict(_m, EXPERT_BOSS_PV={2: 1.0, 3: 0.0})), ("pv23", dict(_m, EXPERT_BOSS_PV={2: 0.5, 3: 0.0}))]
 elif os.environ.get("PRIOR_MCTS_ROLL"):   # MCTS with short C++ play-out leaves (no value net) vs 1-ply + gamma 0.99

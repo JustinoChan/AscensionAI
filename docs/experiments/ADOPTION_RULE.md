@@ -48,3 +48,5 @@ The gain is about the size of γ 0.99 alone (+24/1000 on eval500 + eval500b). In
 - **Screen:** PV15 won on holdout-150 under the rl11 mainline, 81 vs PV10's 74. It is not adopted on its own eval500, because round 15 was trained under PV10 and PV15 + rl15 is an untested combination.
 - **Re-check:** if PV15's eval500 is at least 237 and round 15 is adopted, a paired holdout-150 compares rl15 + PV15 against rl15 + PV10 (job 157, `pv15_on_rl15.sh`). PV15 is stacked, unconfirmed, only if it is not worse there.
 - **Round 16:** trains under PV10 as scripted, so the check does not delay it beyond its ~3.6 h slot.
+
+**2026-12-03, round 15 deck policy** (cheap): eval500 257 vs 237; eval500 + eval500b 512 vs 490 on the same 1000 seeds. Adopted, unconfirmed.
