@@ -1,0 +1,57 @@
+gate policy: checkpoint it039 (val floor 42.78, wins 44/100; best=it039, last=it049)
+
+A = eval500_K64
+B = eval500_rl16_main
+shared seeds: 500
+wins   A   6 (1.2%, 95% CI 0.6-2.6%)   B 257 (51.4%, 95% CI 47.0-55.8%)
+win flips: A-only 5, B-only 256  -> exact McNemar p = 0.000
+avg floor A 24.21  B 43.76   paired diff B-A = +19.55  (bootstrap 95% CI +18.28 .. +20.78)  *
+
+outcome          A     B    B-A
+WIN              6   257   +251
+A1_boss         74     9    -65
+A1_elite        21     6    -15
+A1_other        21     1    -20
+A2_monster     187    35   -152
+A2_elite        95    14    -81
+A2_boss         53    65    +12
+A2_other         0     2     +2
+A3              43   111    +68
+
+eval500_K64
+  Act 1: reached 500, died 116 (23.2% of reaching)  {'BOSS': 74, 'ELITE': 21, 'MONSTER': 18, 'EVENT': 3}
+  Act 2: reached 384, died 335 (87.2% of reaching)  {'MONSTER': 187, 'ELITE': 95, 'BOSS': 53}
+  Act 3: reached  49, died  43 (87.8% of reaching)  {'MONSTER': 19, 'ELITE': 11, 'BOSS': 9, 'EVENT': 4}
+eval500_rl16_main
+  Act 1: reached 500, died  16 (3.2% of reaching)  {'BOSS': 9, 'ELITE': 6, 'MONSTER': 1}
+  Act 2: reached 484, died 116 (24.0% of reaching)  {'BOSS': 65, 'MONSTER': 35, 'ELITE': 14, 'EVENT': 2}
+  Act 3: reached 368, died 111 (30.2% of reaching)  {'BOSS': 69, 'MONSTER': 27, 'ELITE': 13, 'EVENT': 2}
+
+LOSS TAXONOMY  (eval500_rl16_main)
+runs 500  wins 257  losses 243
+
+  69  A3_boss
+  65  A2_boss_scaling
+  27  A3_monster
+  19  A2_monster_thrown_winnable
+  16  A2_monster_attrition_outpaced
+  14  A2_elite
+  13  A3_elite
+   9  A1_boss_underprepared
+   6  A1_elite_overrisk
+   2  A3_event
+   2  A2_other_EVENT
+   1  A1_other_MONSTER
+
+sum check: 243 == 243 : True
+
+--- Act-2-monster losses: deck @ Act-2 entry (n=35) ---
+median size 17  starters 9  upgraded 3  upg_tempo 2
+A = eval500_rl15_main
+B = eval500_rl16_main
+shared seeds: 500
+wins   A 257 (51.4%, 95% CI 47.0-55.8%)   B 257 (51.4%, 95% CI 47.0-55.8%)
+win flips: A-only 69, B-only 69  -> exact McNemar p = 1.000
+avg floor A 43.70  B 43.76   paired diff B-A = +0.06  (bootstrap 95% CI -0.78 .. +0.87)
+
+outcome          A     B    B-A

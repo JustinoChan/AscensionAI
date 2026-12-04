@@ -93,6 +93,41 @@ Settings: 200 simulations × 4 play-outs, root-score selection, 1-ply root top-K
 
 **Next fix:** give the root children equal visits (round-robin at the root, PUCT below it), or select by a lower confidence bound. Then re-check that potion picks fall to the 1-ply level.
 
+### Equal root visits (`HONEST_MCTS_ROOT_EQUAL`) and no potions below the root (`HONEST_MCTS_NOPOT_DEEP`)
+
+Measured on the same 123 states, for each tree variant: agreement with live 1-ply, and potion picks.
+
+**Reference rows:**
+- 1-ply in different worlds (the noise ceiling): 80% agreement, 2 potion picks.
+- Live 1-ply: 6 potion picks.
+
+**Equal root visits only:**
+
+| depth | agreement with live 1-ply | potion picks |
+|---|---|---|
+| 1 | 80% | 1 |
+| 2 | 71% | 5 |
+| 3 | 70% | 8 |
+| 40 | 65% | 23 |
+
+**Equal root visits + no potions below the root:**
+
+| depth | agreement with live 1-ply | potion picks |
+|---|---|---|
+| 2 | 76% | 3 |
+| 3 | 78% | 3 |
+| 40 | 74% | 9 |
+
+**What the two fixes do:**
+- Equal root visits remove the winner's curse. At depth 1 the tree now matches 1-ply exactly at the noise ceiling.
+- Banning potion moves below the root removes most of the remaining depth-driven potion use. Without the ban, the tree drinks potions in deeper lines, and the root inherits that bias.
+- With both fixes, depth 2–3 sits close to 1-ply: 76–78% agreement and 3 potion picks. Depth 40 is borderline (74% agreement, 9 potion picks).
+
+**Status: gate-ready.** Job 158 runs a pair boss gate:
+- **base:** the stacked mainline, 1-ply + γ0.99 with deck policy rl15.
+- **depth 3** and **depth 40**, each with 200 simulations × 4 play-outs, equal root visits, root-score pick, root top-K and no deep potions.
+- On fresh held-out Act 2 + Act 3 bosses.
+
 ### Next (debug only, no gates)
 
 - Run depth 2, then depth 3, watching the potion rate.
