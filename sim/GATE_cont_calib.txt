@@ -1,0 +1,5 @@
+continuation gate (sim_logs/cont_calib): 124 runs reached the Act 2 boss; arms switch on there for the rest of the run
+  base    run wins  70 (56.5%)  mean floor 47.4
+  k128    run wins  72 (58.1%)  mean floor 46.9   vs base: flips 8/10 p=0.815
+  twog    run wins  73 (58.9%)  mean floor 47.2   vs base: flips 9/12 p=0.664
+BEST base
