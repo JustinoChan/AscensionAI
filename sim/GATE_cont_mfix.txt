@@ -1,0 +1,5 @@
+continuation gate (sim_logs/cont_mfix): 117 runs reached the Act 2 boss; arms switch on there for the rest of the run
+  base    run wins  78 (66.7%)  mean floor 47.6
+  mcts    run wins  74 (63.2%)  mean floor 47.4   vs base: flips 13/9 p=0.523
+  mcts0   run wins  67 (57.3%)  mean floor 46.8   vs base: flips 19/8 p=0.052
+BEST base
