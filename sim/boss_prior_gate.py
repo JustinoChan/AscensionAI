@@ -26,7 +26,14 @@ NET = os.environ.get("PRIOR_NET", "nets/exi1/rollout.npz")
 VARIANTS = [("base", {})] + [("c%g" % c, {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": c}) for c in (2.0, 5.0, 10.0, 20.0)] +            [("c5roll", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET})]
 if os.environ.get("PRIOR_CSWEEP"):   # c sweep around c=5, all with NET as root prior + play-out policy
     VARIANTS = [("base", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET})] +                [("c%groll" % c, {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": c, "_ROLL": NET}) for c in (3.0, 10.0)]
-if os.environ.get("PRIOR_MCTS_FIXED"):   # debugged MCTS (equal root visits, root-score pick, root top-K, no deep potions, play-out leaves)
+if os.environ.get("PRIOR_CALIB"):   # calibration arms with known eval500 answers ("no gain"): K=128 boss search, 2-ply + gamma
+    _m = {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_GAMMA_BOSS": 0.99}
+    VARIANTS = [("base", dict(_m)), ("k128", dict(_m, HONEST_K_BY_ROOM=dict(H.HONEST_K_BY_ROOM, BOSS=128))),
+                ("twog", dict(_m, HONEST_2PLY_BOSS=(4, 16, 3)))]
+elif os.environ.get("PRIOR_PAIRG"):   # combat-net pair under the stacked mainline: NET vs PRIOR_PAIRG as root prior c=5 + play-outs, gamma 0.99
+    _m = {"HONEST_ROOT_C": 5.0, "HONEST_GAMMA_BOSS": 0.99}
+    VARIANTS = [("base", dict(_m, HONEST_ROOT_NET=NET, _ROLL=NET)), ("new", dict(_m, HONEST_ROOT_NET=os.environ["PRIOR_PAIRG"], _ROLL=os.environ["PRIOR_PAIRG"]))]
+elif os.environ.get("PRIOR_MCTS_FIXED"):   # debugged MCTS (equal root visits, root-score pick, root top-K, no deep potions, play-out leaves)
     _m = {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_GAMMA_BOSS": 0.99}
     _t = dict(_m, HONEST_MCTS_BOSS=200, HONEST_MCTS_LEAF_K=4, HONEST_VALUE_NET="", HONEST_MCTS_ROOTSEL=True, HONEST_MCTS_TOPK=True,
               HONEST_MCTS_ROOT_EQUAL=True, HONEST_MCTS_NOPOT_DEEP=True)
