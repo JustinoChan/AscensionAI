@@ -129,6 +129,7 @@ HONEST_GAMMA_BOSS = float(os.environ.get("HONEST_GAMMA_BOSS", "0"))
 HONEST_ROLL_CAP_BOSS = int(os.environ.get("HONEST_ROLL_CAP_BOSS", "0"))
 HONEST_GAMMA_ELITE = float(os.environ.get("HONEST_GAMMA_ELITE", "0"))      # same, ELITE fights only (default 0 = off)
 HONEST_ROLL_CAP_ELITE = int(os.environ.get("HONEST_ROLL_CAP_ELITE", "0"))
+HONEST_GAMMA_HALL = float(os.environ.get("HONEST_GAMMA_HALL", "0"))   # same, hallway/event fights (default 0 = off)
 # HONEST_2PLY_BOSS="J,K2,TOP" (default off): 2-ply root search in BOSS fights only (see _two_ply).
 HONEST_2PLY_BOSS = tuple(int(x) for x in os.environ.get("HONEST_2PLY_BOSS", "").split(",")) if os.environ.get("HONEST_2PLY_BOSS") else ()
 # HONEST_MCTS_BOSS=<sims> + HONEST_VALUE_NET=<npz> (default off): honest information-set MCTS in BOSS fights only (see
@@ -864,6 +865,8 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                         g_ = HONEST_GAMMA_BOSS or GAMMA; cap_ = HONEST_ROLL_CAP_BOSS or ROLL_CAP
                     elif room == "ELITE" and not getattr(self, "_in_rollout", False):
                         g_ = HONEST_GAMMA_ELITE or GAMMA; cap_ = HONEST_ROLL_CAP_ELITE or ROLL_CAP
+                    elif room not in ("BOSS", "ELITE") and HONEST_GAMMA_HALL and not getattr(self, "_in_rollout", False):
+                        g_ = HONEST_GAMMA_HALL
                     scores, _ = slaythespire.rollout_qb(e.gc, e.bc, legal, dets, self._cnet(), 0,
                                                         g_, cap_, clair,
                                                         [] if last is None else [int(v) for v in last])

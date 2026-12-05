@@ -10,6 +10,7 @@ os.environ.setdefault("HONEST", "1"); os.environ.setdefault("HONEST_CPP", "1"); 
 import boss_prior_gate as G          # reuses the arm definitions (VARIANTS) and the play-out net loader
 H, E = G.H, G.E
 FROM = int(os.environ.get("CONT_FROM_ACT", "2"))
+FROM_ROOM = os.environ.get("CONT_FROM_ROOM", "BOSS")   # BOSS (default) or ANY: first fight of the act
 
 
 def run_arm(seed, over):
@@ -22,7 +23,7 @@ def run_arm(seed, over):
     def hooked():
         gc = ev.env.gc
         if (not st["on"] and not getattr(ev, "_in_rollout", False) and ev.env.in_combat
-                and str(gc.cur_room).split(".")[-1] == "BOSS" and int(gc.act) == FROM):
+                and (FROM_ROOM == "ANY" or str(gc.cur_room).split(".")[-1] == FROM_ROOM) and int(gc.act) == FROM):
             st["on"] = True
             for k, v in ov.items():
                 setattr(H, k, v)
