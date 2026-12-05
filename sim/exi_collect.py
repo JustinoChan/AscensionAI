@@ -22,6 +22,7 @@ import slaythespire as S
 
 EXI_DOUBLE = os.environ.get("EXI_DOUBLE", "0") == "1"
 EXI_AFTER = os.environ.get("EXI_AFTER", "0") == "1"
+EXI_GAMMA_SEARCH = os.environ.get("EXI_GAMMA_SEARCH", "0") == "1"   # boss labels with HONEST_GAMMA_BOSS (default: 0.97 everywhere)
 EXI_ACT = os.environ.get("EXI_ACT", "net")   # "net": greedy play-out net (default) | "search": the root search's choice
 K = int(os.environ.get("EXI_K", "64")); EPS = int(os.environ.get("EXI_EPS", "2")); EPSILON = 0.1
 _UND = S.GameOutcome.UNDECIDED
@@ -51,7 +52,10 @@ def run(seed, rollout_npz):
         legal = list(range(n))
         dets = [ev._hdet(k) for k in range(K)]
         last = getattr(e, "_last", None)
-        sc, _ = S.rollout_qb(e.gc, e.bc, legal, dets, cn, 0, GAMMA, ROLL_CAP, False, [] if last is None else [int(v) for v in last])
+        g = GAMMA
+        if EXI_GAMMA_SEARCH and str(e.gc.cur_room).split(".")[-1] == "BOSS":   # label with the search's own boss gamma
+            g = H.HONEST_GAMMA_BOSS or GAMMA
+        sc, _ = S.rollout_qb(e.gc, e.bc, legal, dets, cn, 0, g, ROLL_CAP, False, [] if last is None else [int(v) for v in last])
         q = np.full(128, np.nan, np.float32)
         q[:n] = [float(np.mean(r)) for r in sc]
         return q, n

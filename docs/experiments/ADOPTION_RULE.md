@@ -50,3 +50,14 @@ The gain is about the size of γ 0.99 alone (+24/1000 on eval500 + eval500b). In
 - **Round 16:** trains under PV10 as scripted, so the check does not delay it beyond its ~3.6 h slot.
 
 **2026-12-03, round 15 deck policy** (cheap): eval500 257 vs 237; eval500 + eval500b 512 vs 490 on the same 1000 seeds. Adopted, unconfirmed.
+
+**Note, 2026-12-04, continuation gate (`cont_gate.py`).** Three combat changes passed the boss-only gate but not eval500: K=128, 2-ply + γ, and MCTS. The boss gate stops at the fight's end, so it misses carry-over costs such as potions and HP.
+
+**How the continuation gate works:** each arm plays the run exactly like the mainline until the Act 2 boss, then uses its own setting to the end of the run. Arms are paired and scored by run wins.
+
+**Calibration** (jobs 162 and 164, weekend of 2026-12-05) on arms whose eval500 answer is already known:
+- MCTS depth 3 / 40;
+- K=128 boss search;
+- 2-ply + γ.
+
+If the continuation gate agrees with eval500 where the boss gate did not, it becomes the standard combat filter before eval500.
