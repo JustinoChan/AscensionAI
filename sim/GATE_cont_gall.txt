@@ -1,0 +1,4 @@
+continuation gate (sim_logs/cont_gall): 267 runs reached Act 2; arms switch on there for the rest of the run
+  base    run wins 144 (53.9%)  mean floor 44.8
+  gall    run wins 137 (51.3%)  mean floor 44.6   vs base: flips 39/32 p=0.477
+BEST base
