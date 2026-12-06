@@ -61,3 +61,17 @@ The gain is about the size of γ 0.99 alone (+24/1000 on eval500 + eval500b). In
 - 2-ply + γ.
 
 If the continuation gate agrees with eval500 where the boss gate did not, it becomes the standard combat filter before eval500.
+
+**Result, 2026-12-05: continuation-gate calibration.**
+
+| Arm | Boss gate (fight-only) | Continuation gate (Act 2 boss → end) | eval500 |
+|---|---|---|---|
+| MCTS depth 40 | 181 vs 171, p=0.14 ("pass") | 67 vs 78 of 117, p=0.052 (worse) | 244 vs 257 (worse) |
+| K=128 boss search | p=0.14 ("pass") | 72 vs 70 of 124, p=0.82 (no gain) | 230 vs 232 (no gain) |
+| 2-ply + γ0.99 | p=0.019 ("pass") | 73 vs 70 of 124, p=0.66 (no gain) | ≈ γ alone (no gain) |
+
+The continuation gate agreed with eval500 on all 3 arms. The fight-only boss gate was wrong on all 3.
+
+**Rule change:** for combat changes, the continuation gate (paired, fresh seeds, p<0.25) replaces the boss-only gate as the required fight gate under the stacking rule.
+- The boss gate stays as a cheap first screen and debugging tool.
+- Changes that act before the Act 2 boss start the gate at Act 2 entry (`CONT_FROM_ROOM=ANY`).

@@ -1,0 +1,4 @@
+continuation gate (sim_logs/cont_exi6): 115 runs reached the Act 2 boss; arms switch on there for the rest of the run
+  base    run wins  58 (50.4%)  mean floor 45.2
+  new     run wins  57 (49.6%)  mean floor 46.2   vs base: flips 15/14 p=1.000
+BEST base
