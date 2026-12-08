@@ -75,3 +75,12 @@ The continuation gate agreed with eval500 on all 3 arms. The fight-only boss gat
 **Rule change:** for combat changes, the continuation gate (paired, fresh seeds, p<0.25) replaces the boss-only gate as the required fight gate under the stacking rule.
 - The boss gate stays as a cheap first screen and debugging tool.
 - Changes that act before the Act 2 boss start the gate at Act 2 entry (`CONT_FROM_ROOM=ANY`).
+
+**Weekly check, 2026-12-07** (job 172, pre-registered: `sim_logs/PREREG_weekly_2026-12-07.txt`). 1000 fresh seeds, 518450 + i·1000081:
+- A, last confirmed (rl11, no boss γ): **439/1000 (43.9%)**.
+- B, stack (rl15 + boss γ0.99): **471/1000 (47.1%)**.
+- Flips 146/178, exact McNemar p=0.085.
+
+B ≥ A, so **the stack is confirmed**: `MAINLINE_CONFIRMED.env` = rl15 + boss γ0.99 (+ PV10, exi1 prior and play-outs). The **official fresh-seed win rate is 47.1%**.
+
+The same configuration scores 51.2% on eval500 + eval500b. Those sets were used for selection, so that figure is optimistic.

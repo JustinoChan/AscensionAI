@@ -1,0 +1,6 @@
+continuation gate (sim_logs/cont_k2s): 271 runs reached Act 2; arms switch on there for the rest of the run
+  base    run wins 121 (44.6%)  mean floor 43.5
+  k2s     run wins 129 (47.6%)  mean floor 44.0   vs base: flips 28/36 p=0.382
+BEST base
+base mean secs/run 449
+k2s mean secs/run 427
