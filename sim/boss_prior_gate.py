@@ -26,7 +26,14 @@ NET = os.environ.get("PRIOR_NET", "nets/exi1/rollout.npz")
 VARIANTS = [("base", {})] + [("c%g" % c, {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": c}) for c in (2.0, 5.0, 10.0, 20.0)] +            [("c5roll", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET})]
 if os.environ.get("PRIOR_CSWEEP"):   # c sweep around c=5, all with NET as root prior + play-out policy
     VARIANTS = [("base", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET})] +                [("c%groll" % c, {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": c, "_ROLL": NET}) for c in (3.0, 10.0)]
-if os.environ.get("PRIOR_GALL"):   # gamma 0.99 in all fights (hallway + elite, on top of the boss gamma) vs the stacked mainline
+if os.environ.get("PRIOR_BOSSP"):   # boss-specific RL prior (HONEST_BOSS_PRIOR) vs exi1 prior in boss fights, stacked mainline otherwise
+    _m = {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_GAMMA_BOSS": 0.99}
+    _bp = os.environ["PRIOR_BOSSP"]
+    VARIANTS = [("base", dict(_m)), ("bossp", dict(_m, HONEST_BOSS_PRIOR=(dict(x.split("=", 1) for x in _bp.split(";")) if "=" in _bp else {"*": _bp})))]
+elif os.environ.get("PRIOR_K2S"):   # noise-aware 1-ply (K=32 first stage, +96 for the top 3 on close calls) vs the stacked mainline (K=64)
+    _m = {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_GAMMA_BOSS": 0.99}
+    VARIANTS = [("base", dict(_m)), ("k2s", dict(_m, HONEST_K=32, HONEST_K2STAGE=(96, 3, 1.0)))]
+elif os.environ.get("PRIOR_GALL"):   # gamma 0.99 in all fights (hallway + elite, on top of the boss gamma) vs the stacked mainline
     _m = {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_GAMMA_BOSS": 0.99}
     VARIANTS = [("base", dict(_m)), ("gall", dict(_m, HONEST_GAMMA_ELITE=0.99, HONEST_GAMMA_HALL=0.99))]
 elif os.environ.get("PRIOR_CALIB"):   # calibration arms with known eval500 answers ("no gain"): K=128 boss search, 2-ply + gamma

@@ -122,6 +122,12 @@ HONEST_ROLLOUT_NET = os.environ.get("HONEST_ROLLOUT_NET", "")
 # (varN layout, e.g. an expert-iteration net). Q is in score points (HP + 0.5 x damage, +-50 terminal).
 HONEST_ROOT_NET = os.environ.get("HONEST_ROOT_NET", "")
 HONEST_ROOT_C = float(os.environ.get("HONEST_ROOT_C", "0"))
+# HONEST_BOSS_PRIOR="<npz>" or "ENC=<npz>;ENC=<npz>;*=<npz>" (default off): in BOSS fights the root prior pi comes from this
+# boss-specific RL net (by encounter; "*" = any boss) instead of HONEST_ROOT_NET. Play-outs are unchanged.
+HONEST_BOSS_PRIOR = (lambda v: dict(x.split("=", 1) for x in v.split(";")) if "=" in v else {"*": v})(os.environ.get("HONEST_BOSS_PRIOR", "")) if os.environ.get("HONEST_BOSS_PRIOR") else {}
+# HONEST_K2STAGE="K2,TOPN,SE" (default off): noise-aware 1-ply root (see the search): when the top two candidates are within
+# SE standard errors, re-sample the top TOPN with K2 more sampled worlds. Use with a smaller first-stage HONEST_K.
+HONEST_K2STAGE = (lambda v: (int(v[0]), int(v[1]), float(v[2])))(os.environ["HONEST_K2STAGE"].split(",")) if os.environ.get("HONEST_K2STAGE") else ()
 # HONEST_GAMMA_BOSS / HONEST_ROLL_CAP_BOSS (default 0 = off, unchanged): per-action discount and play-out step cap for the
 # root 1-ply search in BOSS fights only. With gamma 0.97 per action a result 100 actions away counts ~5%; a longer horizon
 # lets the search credit multi-turn boss plans.
@@ -762,11 +768,15 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
 
         def _root_logpi_net(self):
             import numpy as np
+            path = HONEST_ROOT_NET
+            if HONEST_BOSS_PRIOR and self._room() == "BOSS":           # boss-specific RL prior (root only, boss fights only)
+                enc = str(self.env.gc.encounter).split(".")[-1]
+                path = HONEST_BOSS_PRIOR.get(enc, HONEST_BOSS_PRIOR.get("*", HONEST_ROOT_NET))
             L = self.__dict__.get("_root_L")
-            if L is None or self.__dict__.get("_root_path") != HONEST_ROOT_NET:
-                z = np.load(HONEST_ROOT_NET)
+            if L is None or self.__dict__.get("_root_path") != path:
+                z = np.load(path)
                 L = self._root_L = [(z["pbody.%d.weight" % i], z["pbody.%d.bias" % i]) for i in (0, 2, 4)] + [(z["pi.weight"], z["pi.bias"])]
-                self._root_path = HONEST_ROOT_NET
+                self._root_path = path
             n = min(len(self.env.bc.get_possible_actions()), 128)
             h = self._obs1235().astype(np.float32)
             for li, (W, b) in enumerate(L):
@@ -885,11 +895,30 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                 lpi = None
                 if HONEST_ROOT_C and (HONEST_ROOT_NET or HONEST_ROOT_AS) and not getattr(self, "_in_rollout", False):
                     lpi = self._root_logpi()
+                if HONEST_K2STAGE and not getattr(self, "_in_rollout", False) and len(legal) > 1 and not clair:
+                    # noise-aware 1-ply: if the top two root scores are within SE x their standard error, re-sample the
+                    # top TOPN candidates with K2 more sampled worlds (same scoring), before choosing
+                    import math
+                    K2, TOPN, SE = HONEST_K2STAGE
+                    pre = []
+                    for a, row in zip(legal, scores):
+                        mu_ = sum(row) / len(row); var = sum((v - mu_) ** 2 for v in row) / max(1, len(row) - 1)
+                        sc_ = mu_ + (HONEST_ROOT_C * lpi[a] if lpi is not None and a < len(lpi) else 0.0) - (pv if use_pv and self._is_potion(a, pacts) else 0.0)
+                        pre.append((sc_, var / len(row), a))
+                    pre.sort(reverse=True)
+                    if pre[0][0] - pre[1][0] < SE * math.sqrt(pre[0][1] + pre[1][1]):
+                        top = [a for _, _, a in pre[:TOPN]]
+                        d2 = [self._hdet(1000 + k) for k in range(K2)]
+                        sc2, _ = slaythespire.rollout_qb(e.gc, e.bc, top, d2, self._cnet(), 0, g_, cap_, False,
+                                                         [] if last is None else [int(v) for v in last])
+                        ext = dict(zip(top, sc2))
+                        scores = [list(r) + (list(ext[a]) if a in ext else []) for a, r in zip(legal, scores)]
+                        self._k2_hits = self.__dict__.get("_k2_hits", 0) + 1
                 for a, row in zip(legal, scores):
                     tot = 0.0
                     for v in row:
                         tot += v
-                    qa = tot / len(dets)
+                    qa = tot / len(row)
                     if risk:
                         lo = sorted(row)[:max(1, len(row) // 4)]
                         qa += risk * (sum(lo) / len(lo) - qa)
