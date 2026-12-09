@@ -1,0 +1,57 @@
+gate policy: checkpoint it023 (val floor 41.33, wins 44/100; best=it023, last=it035)
+
+A = eval500_K64
+B = eval500_rla2_main
+shared seeds: 500
+wins   A   6 (1.2%, 95% CI 0.6-2.6%)   B 227 (45.4%, 95% CI 41.1-49.8%)
+win flips: A-only 4, B-only 225  -> exact McNemar p = 0.000
+avg floor A 24.21  B 42.51   paired diff B-A = +18.29  (bootstrap 95% CI +17.03 .. +19.52)  *
+
+outcome          A     B    B-A
+WIN              6   227   +221
+A1_boss         74    10    -64
+A1_elite        21     6    -15
+A1_other        21     1    -20
+A2_monster     187    44   -143
+A2_elite        95    15    -80
+A2_boss         53    84    +31
+A2_other         0     1     +1
+A3              43   112    +69
+
+eval500_K64
+  Act 1: reached 500, died 116 (23.2% of reaching)  {'BOSS': 74, 'ELITE': 21, 'MONSTER': 18, 'EVENT': 3}
+  Act 2: reached 384, died 335 (87.2% of reaching)  {'MONSTER': 187, 'ELITE': 95, 'BOSS': 53}
+  Act 3: reached  49, died  43 (87.8% of reaching)  {'MONSTER': 19, 'ELITE': 11, 'BOSS': 9, 'EVENT': 4}
+eval500_rla2_main
+  Act 1: reached 500, died  17 (3.4% of reaching)  {'BOSS': 10, 'ELITE': 6, 'EVENT': 1}
+  Act 2: reached 483, died 144 (29.8% of reaching)  {'BOSS': 84, 'MONSTER': 44, 'ELITE': 15, 'EVENT': 1}
+  Act 3: reached 339, died 112 (33.0% of reaching)  {'BOSS': 80, 'ELITE': 17, 'MONSTER': 15}
+
+LOSS TAXONOMY  (eval500_rla2_main)
+runs 500  wins 227  losses 273
+
+  84  A2_boss_scaling
+  80  A3_boss
+  24  A2_monster_thrown_winnable
+  20  A2_monster_attrition_outpaced
+  17  A3_elite
+  15  A2_elite
+  15  A3_monster
+  10  A1_boss_underprepared
+   6  A1_elite_overrisk
+   1  A2_other_EVENT
+   1  A1_other_EVENT
+
+sum check: 273 == 273 : True
+
+--- Act-2-monster losses: deck @ Act-2 entry (n=44) ---
+median size 17.0  starters 9.0  upgraded 2.0  upg_tempo 2.0
+median aoe 1.0  draw_energy 1.0  powers 2.0  scaling 2.0
+A = eval500_rl15_main
+B = eval500_rla2_main
+shared seeds: 500
+wins   A 257 (51.4%, 95% CI 47.0-55.8%)   B 227 (45.4%, 95% CI 41.1-49.8%)
+win flips: A-only 96, B-only 66  -> exact McNemar p = 0.022
+avg floor A 43.70  B 42.51   paired diff B-A = -1.19  (bootstrap 95% CI -2.09 .. -0.32)  *
+
+outcome          A     B    B-A
