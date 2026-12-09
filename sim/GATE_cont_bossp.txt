@@ -1,1 +1,5 @@
 best validation checkpoint: nets/bossp1/val_it039.npz
+continuation gate (sim_logs/cont_bossp): 117 runs reached the Act 2 boss; arms switch on there for the rest of the run
+  base    run wins  62 (53.0%)  mean floor 45.9
+  bossp   run wins  58 (49.6%)  mean floor 45.5   vs base: flips 14/10 p=0.541
+BEST base
