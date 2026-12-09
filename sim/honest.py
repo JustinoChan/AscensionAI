@@ -100,6 +100,10 @@ MACRO_POLICY = os.environ.get("MACRO_POLICY", "")
 # logits of MACRO_POLICY and these scorers (same feature layout).
 MACRO_POLICY_ENS = [x for x in os.environ.get("MACRO_POLICY_ENS", "").split(",") if x]
 MACRO_POLICY_SAMPLE = os.environ.get("MACRO_POLICY_SAMPLE", "0") == "1"
+# act-level paired training (rl_act_train.py; default off): sample only in act MACRO_POLICY_SAMPLE_ACT (greedy elsewhere),
+# with MACRO_POLICY_SAMPLE_SALT varying the sampling stream between paired members of the same start.
+MACRO_POLICY_SAMPLE_ACT = int(os.environ.get("MACRO_POLICY_SAMPLE_ACT", "0"))
+MACRO_POLICY_SAMPLE_SALT = int(os.environ.get("MACRO_POLICY_SAMPLE_SALT", "0"))
 MACRO_POLICY_LOG = os.environ.get("MACRO_POLICY_LOG", "")
 MACRO_FEAT_LOG = os.environ.get("MACRO_FEAT_LOG", "")
 # MACRO_MAPFEAT=1: append 28 visible-map features (mapfeat.py: min/max elites, rests, shops, '?', treasure,
@@ -381,7 +385,7 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                 P = self._pol = [(z["l%d.weight" % i], z["l%d.bias" % i]) for i in range(3)]
                 self._pol_ens = [[(zz["l%d.weight" % i], zz["l%d.bias" % i]) for i in range(3)]
                                  for zz in (np.load(q) for q in MACRO_POLICY_ENS)]
-                self._pol_rng = np.random.default_rng((int(self.seed) * 2654435761 + 97) % (1 << 32))
+                self._pol_rng = np.random.default_rng((int(self.seed) * 2654435761 + 97 + MACRO_POLICY_SAMPLE_SALT * 7919) % (1 << 32))
                 self._pol_log = []
             F, ss = self._cand_feats(mask)
 
@@ -397,7 +401,8 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                     lg = lg + _fwd(Q)
                 lg = lg / (1 + len(self._pol_ens))
             pr = np.exp(lg - lg.max()); pr /= pr.sum()
-            a = int(self._pol_rng.choice(len(pr), p=pr)) if MACRO_POLICY_SAMPLE else int(np.argmax(lg))
+            smp = MACRO_POLICY_SAMPLE and (not MACRO_POLICY_SAMPLE_ACT or int(self.env.gc.act) == MACRO_POLICY_SAMPLE_ACT)
+            a = int(self._pol_rng.choice(len(pr), p=pr)) if smp else int(np.argmax(lg))
             if MACRO_POLICY_LOG:
                 gc = self.env.gc
                 self._pol_log.append((F.astype(np.float16), a, float(np.log(pr[a] + 1e-12)), ss, int(gc.floor_num), int(gc.act)))

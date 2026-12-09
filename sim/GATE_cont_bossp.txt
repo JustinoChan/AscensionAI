@@ -1,0 +1,1 @@
+best validation checkpoint: nets/bossp1/val_it039.npz
