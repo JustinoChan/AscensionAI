@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-09 00:42",
+ "generated_at": "2026-12-09 12:33",
  "eval_seeds": "10007 + i*7919",
  "note": "Headless sts_lightspeed sim, Ironclad A0. clairvoyant = search replayed the true seed (saw future draws/rolls); honest = search samples hidden information.",
  "bucket_order": [
@@ -2794,6 +2794,31 @@
     "A2_boss": 74,
     "A2_other": 2,
     "A3": 106
+   }
+  },
+  {
+   "name": "eval500_rla2_main",
+   "description": "GATE: RL out-of-combat policy (it023) + honest K=64 combat, eval500",
+   "group": "honest",
+   "env": "HONEST=1 HONEST_CPP=1 HONEST_K=64 MACRO_POLICY=nets/rla2/pol_gate.npz TRACE=1 MACRO_MAPFEAT=1 POTION_VALUE=10 HONEST_ROOT_NET=nets/exi1/rollout.npz HONEST_ROOT_C=5 HONEST_ROLLOUT_NET=nets/exi1/rollout.npz HONEST_GAMMA_BOSS=0.99",
+   "seeds": 500,
+   "wins": 227,
+   "win_rate_pct": 45.4,
+   "avg_floor": 42.51,
+   "reached_act2": 483,
+   "reached_act3": 339,
+   "secs_per_seed_mean": 441.9,
+   "wall_secs": 16120,
+   "clairvoyant": false,
+   "deaths": {
+    "A1_boss": 10,
+    "A1_elite": 6,
+    "A1_other": 1,
+    "A2_monster": 44,
+    "A2_elite": 15,
+    "A2_boss": 84,
+    "A2_other": 1,
+    "A3": 112
    }
   }
  ]
