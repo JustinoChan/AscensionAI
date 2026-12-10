@@ -1,0 +1,123 @@
+# Breaking the ~50% wall: how we compare with current RL practice, and a scale-up plan (2026-12-10)
+
+**Where we are:** the confirmed mainline wins **47.1%** of Ironclad A0 runs on fresh seeds. Since then, about 10 attempts (combat-net retrains, MCTS, boss RL, three styles of deck PPO, search tweaks) have each landed between −3 and +2 points.
+
+## What the strongest recent Slay the Spire agents do
+
+Both are on the sequel (StS2). Numbers are not directly comparable to ours, but the methods are.
+
+| | AlphaDefect (arXiv 2611.31076) | Zero-search RL (arXiv 2611.12088) | **us** |
+|---|---|---|---|
+| result | 62–77% at **A10** (greedy policy), 68–80% with search | 80.2% at **A0**, no search at test time | 47% at A0 |
+| algorithm | PPO, GAE | PPO, GAE λ=0.99, 65k samples per update | PPO for deck only; combat is search + imitation |
+| one net for combat + deck? | **yes**: shared encoder, two heads | **yes** | **no**: three separate pieces (deck MLP, combat prior MLP, 1-ply search) |
+| state encoding | **transformer over entities** (cards, enemies, relics) with ID embeddings; engine-computed card effects as inputs | transformer over up to 192 entity tokens; actions point at entities | flat 1235-number vector into an MLP |
+| reward | shaped: per floor, elites, bosses, win | shaped: +floor, +elite, +boss, +win, −death, potential-based HP | win + floor/50 (+0.3 per boss) |
+| **training scale** | **1.3–6.7 billion decisions** per character, 5–10k decisions/s, 25 days | **~1–1.7 billion decisions** | about **10–20k games per PPO round** (~1–2M decisions); ~100 games/hour |
+| curriculum | **restarts from saved states**, extra practice on fights the agent tends to lose (boss practice weighted by difficulty) | **failure-driven restarts**: replay to saved act/combat states, sampled by recent losses (+50% vs uniform in their ablation) | none; every game starts at floor 1 |
+| hidden info | policy honest; **critic sees draw order / RNG** (asymmetric actor-critic, training only) | honest (no RNG, unordered piles) | honest |
+
+### Two StS1 agents that are honest about the seed
+
+Both are Ironclad A20 + Heart, the hardest setting, as reported on their own pages. Neither reads the true seed.
+
+- **Amber Eye** ([8e9f.github.io/amber_eye](https://8e9f.github.io/amber_eye/)):
+  - **Gumbel AlphaZero** with one network for the whole game.
+  - **13.8M self-play games in about a month on one 8-core desktop.**
+  - Wins **90/100**.
+- **Apotheosis** ([report 001](https://sts-apotheosis.github.io/report-001.html)):
+  - **93.5%** with the greedy policy, **97.1%** with search.
+  - The MIT repo has inference code only.
+  - Its fight-end reward (eq. 6) is ΔHP plus, on a win, the change in a learned **run-win value**. The "after" state is compared with the same state with potions, gold and max HP reset to pre-fight values. The combat score is therefore tied to the probability of winning the run, instead of hand-set terms.
+
+These two show that 90%+ is reachable on our exact game **honestly and on desktop hardware**, given enough self-play and a run-level value.
+
+## Decisions (coordinator, 2026-12-10)
+
+- **No privileged critic.** The critic stays honest; the true seed is never read, even at training time.
+- **No human run data.** The warm start comes from our own search labels and rl15 logs.
+- **Order of work:**
+  1. Facts and throughput benchmark (`rl_gap_facts_2026-12-10.md`).
+  2. **Bridging step:** a run-win value W and a W-based fight-end score (Apotheosis eq. 6) in the current search, under a flag. Gates: continuation gate, then eval500.
+  3. Build P0, the fast parallel trainer. Long P1 training waits for Justin's go-ahead.
+
+## Milestones (Justin approved "Rebuild for scale", 2026-12-10)
+
+| # | milestone | done when | target |
+|---|---|---|---|
+| M1 | facts + throughput benchmark | `rl_gap_facts_2026-12-10.md`: net-only vs K=4 vs K=8 timings, win rates, floors | Dec 10 |
+| M2 | run-win value W used as the search's fight-end potion/resource term (bridging step) | W held-out AUC and calibration reported; continuation gate from Act 2 entry, then eval500 vs 257 | Dec 12 |
+| M3 | **P0** fast parallel actor | ≥2,000 decisions/s on the laptop; determinism check vs the current simulator path passes | Dec 13 |
+| M4 | **P1a** one entity-transformer (combat + deck), warm-started from our own data | greedy play close to our search-free level (rl15 + exi1 greedy) on 500 fresh seeds | Dec 16 |
+| M5 | **P1b** self-play PPO at scale | shaped reward, boss/elite restarts, small search as teacher on a fraction of moves; first gated checkpoint via continuation gate and eval500 | Dec 20 |
+| M6 | **P2** honest search on top of the new net | eval500 vs the mainline, then the Monday fresh-seed check; keep training | Dec 28 |
+
+**Rules:**
+- Honest everywhere: the seed is never read, including by the critic.
+- No human data.
+- New scripts and flags only.
+- The weekly check keeps running.
+- Tweak jobs yield the cores to P1 training.
+
+## What we are missing, in order of importance
+
+1. **Throughput, about 1000× too low.**
+   - Every decision of ours runs a 64-world search (about 0.1–1 s). They run one network forward pass per decision, batched across hundreds of games.
+   - We have trained on a few million decisions in total; they used billions.
+   - This is the main reason everything we try lands at ±2: our training runs are too small to learn much.
+2. **One network for the whole game.** Ours is split into three parts that never learn from each other: the deck policy cannot learn what the combat player is good at, and vice versa.
+3. **Entity encoding.** A transformer over cards, enemies and relics with ID embeddings. AlphaDefect's ablation: removing the IDs gave 0 wins, and removing the engine-computed card effects cost 8 points. Our flat MLP has to rediscover card identity from slot features.
+4. **Failure-driven restarts.** Spend training where the agent loses. That is exactly our boss problem, and we never do it.
+5. **Shaped reward and a learned critic over all decisions:** dense signal, GAE.
+
+**What we already do well:** honest evaluation; paired gates; fresh-seed weekly checks; pre-registration.
+
+## Plan: scale-up instead of more tweaks
+
+### P0. Fast vectorized actor (2–3 days)
+
+**Build:**
+- Run about 256 sts_lightspeed games in one process.
+- Batch their observations, run one GPU forward pass on the RTX 3070, then step all games in C++.
+- No search during training.
+
+**Target:** at least 2,000 decisions/s, about 170M per day. That is roughly a 50,000× gain over our current training rate.
+
+**Gate:** a decisions/s benchmark, plus determinism tests.
+
+### P1. One entity-transformer policy for combat and deck, trained with PPO (4–6 days plus training time)
+
+**Encoder:** entities are hand, draw pile (unordered), discard, enemies with their intents, relics, potions, card rewards, shop and map. Each gets an ID embedding plus numeric features and the simulator's computed card effects (damage and block after modifiers). The encoder is a small transformer (about 6 layers, width 256).
+
+**Action head:** scores each legal action, pointing at the card, target or reward it refers to.
+
+**Training:**
+- **Warm start** by imitation from our existing data, which already exists: about 1M honest search-labelled combat states and the rl15 deck logs. It starts near our level instead of from zero.
+- **PPO with GAE.**
+- **Shaped reward:** floors, elites, bosses, win, potential-based HP.
+- **Restarts:** save states at act starts and before elites and bosses, and replay to them with fresh hidden randomness, sampled by recent loss rate.
+
+**Gate:** greedy policy vs the mainline on the continuation gate, then eval500, then the weekly check.
+
+### P2. Put search back on top (1 day)
+
+**Idea:** use the new policy as the prior and play-out policy in our existing honest 1-ply search at test time. AlphaDefect gains 3–6 points from search on top of its policy.
+
+**Gate:** eval500.
+
+### Asymmetric critic: decided NO
+
+The critic stays honest. Amber Eye and Apotheosis both reached 90%+ without a privileged critic.
+
+## Expectations and costs
+
+- **Cost:** about 1 week to build P0 + P1, then days of training on the laptop.
+- **Expected gain:** at 100–200M decisions per day we reach their scale only after weeks, but even 1/10 of it is about 100× more learning than anything we have done. This is the only option on the table with a plausible double-digit gain.
+- **Risk:** the vectorized actor and the new network are real engineering. The weekly fresh-seed check and the gates stay as the safety net.
+- **Current queue meanwhile:** the c re-check and paired-run deck RL keep running. They don't block the build, which is CPU- and GPU-light until P1 training.
+
+**Sources:**
+- [AlphaDefect: Expert-Level AI for Slay the Spire 2](https://arxiv.org/html/2611.31076)
+- [Zero-Search RL for Slay the Spire 2 with Failure-Driven Restarts](https://arxiv.org/html/2611.12088)
+- [Gumbel MuZero: policy improvement with few simulations](https://iclr.cc/virtual/2022/poster/6418)
+- [Epoch AI: AI systems improving at Slay the Spire](https://epoch.ai/publications/ai-systems-are-improving-rapidly-at-slay-the-spire-and-its-sequel)
