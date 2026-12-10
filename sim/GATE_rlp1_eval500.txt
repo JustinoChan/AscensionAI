@@ -1,0 +1,58 @@
+gate policy: checkpoint it011 (val floor 41.99, wins 42/100; best=it011, last=it011)
+
+A = eval500_K64
+B = eval500_rlp1_main
+shared seeds: 500
+wins   A   6 (1.2%, 95% CI 0.6-2.6%)   B 247 (49.4%, 95% CI 45.0-53.8%)
+win flips: A-only 4, B-only 245  -> exact McNemar p = 0.000
+avg floor A 24.21  B 43.38   paired diff B-A = +19.17  (bootstrap 95% CI +17.92 .. +20.40)  *
+
+outcome          A     B    B-A
+WIN              6   247   +241
+A1_boss         74    10    -64
+A1_elite        21     6    -15
+A1_other        21     2    -19
+A2_monster     187    31   -156
+A2_elite        95    15    -80
+A2_boss         53    71    +18
+A2_other         0     2     +2
+A3              43   115    +72
+timeout          0     1     +1
+
+eval500_K64
+  Act 1: reached 500, died 116 (23.2% of reaching)  {'BOSS': 74, 'ELITE': 21, 'MONSTER': 18, 'EVENT': 3}
+  Act 2: reached 384, died 335 (87.2% of reaching)  {'MONSTER': 187, 'ELITE': 95, 'BOSS': 53}
+  Act 3: reached  49, died  43 (87.8% of reaching)  {'MONSTER': 19, 'ELITE': 11, 'BOSS': 9, 'EVENT': 4}
+eval500_rlp1_main
+  Act 1: reached 500, died  18 (3.6% of reaching)  {'BOSS': 10, 'ELITE': 6, 'EVENT': 1, 'MONSTER': 1}
+  Act 2: reached 481, died 119 (24.7% of reaching)  {'BOSS': 71, 'MONSTER': 31, 'ELITE': 15, 'EVENT': 2}
+  Act 3: reached 362, died 115 (31.8% of reaching)  {'BOSS': 80, 'ELITE': 21, 'MONSTER': 11, 'EVENT': 3}
+
+LOSS TAXONOMY  (eval500_rlp1_main)
+runs 500  wins 247  losses 253
+
+  80  A3_boss
+  71  A2_boss_scaling
+  24  A2_monster_thrown_winnable
+  21  A3_elite
+  15  A2_elite
+  11  A3_monster
+  10  A1_boss_underprepared
+   7  A2_monster_attrition_outpaced
+   6  A1_elite_overrisk
+   3  A3_event
+   2  A2_other_EVENT
+   1  A1_other_MONSTER
+   1  other_actNone_
+   1  A1_other_EVENT
+
+sum check: 253 == 253 : True
+
+A = eval500_rl15_main
+B = eval500_rlp1_main
+shared seeds: 500
+wins   A 257 (51.4%, 95% CI 47.0-55.8%)   B 247 (49.4%, 95% CI 45.0-53.8%)
+win flips: A-only 71, B-only 61  -> exact McNemar p = 0.434
+avg floor A 43.70  B 43.38   paired diff B-A = -0.32  (bootstrap 95% CI -1.08 .. +0.50)
+
+outcome          A     B    B-A
