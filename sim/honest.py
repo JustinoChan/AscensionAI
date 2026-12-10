@@ -170,6 +170,9 @@ MCTS_TREES_BOSS = int(os.environ.get("MCTS_TREES_BOSS", "0"))
 # potion has its mean rollout value reduced by POTION_VALUE (x POTION_FULL_FRAC when all potion slots are full,
 # since a full belt wastes the next drop). Search then spends a potion only when it gains more than it is worth.
 POTION_VALUE = float(os.environ.get("POTION_VALUE", "0"))
+# HONEST_W_NET=<npz> (default off): price potions in the 1-ply score by the run-win value W (w_value.py): HP-equivalent
+#   cost = [W(s) - W(s minus one potion)] / dW/dHP, instead of the flat POTION_VALUE (Apotheosis-style resource pricing).
+HONEST_W_NET = os.environ.get("HONEST_W_NET", "")
 POTION_FULL_FRAC = float(os.environ.get("POTION_FULL_FRAC", "0.5"))
 # EXPERT_BOSS_* (default off): expert A0 boss-fight rules for the honest 1-ply root (boss rooms only, never in rollouts).
 #   EXPERT_BOSS_PV="<act2>,<act3>": POTION_VALUE multiplier in Act 2 / Act 3 boss fights ("0.5,0" = potions are cheap at
@@ -886,12 +889,18 @@ def make_honest(base, GAMMA, TOPK, ROLL_CAP):
                                                         g_, cap_, clair,
                                                         [] if last is None else [int(v) for v in last])
                 best, bq = legal[0], -1e18
-                use_pv = POTION_VALUE > 0 and not getattr(self, "_in_rollout", False)
+                use_pv = (POTION_VALUE > 0 or bool(HONEST_W_NET)) and not getattr(self, "_in_rollout", False)
                 boss_root = room == "BOSS" and not getattr(self, "_in_rollout", False)
                 if use_pv:
                     pacts = self.env.bc.get_possible_actions()
                     held, cap = self._potion_slots()
-                    pv = POTION_VALUE * (POTION_FULL_FRAC if cap and held >= cap else 1.0)
+                    if HONEST_W_NET:
+                        import w_value
+                        if "_wnet" not in self.__dict__:
+                            self._wnet = w_value.WNet(HONEST_W_NET)
+                        pv = w_value.price_potion(self, self._wnet) if held else 0.0
+                    else:
+                        pv = POTION_VALUE * (POTION_FULL_FRAC if cap and held >= cap else 1.0)
                     if boss_root and EXPERT_BOSS_PV:
                         pv *= EXPERT_BOSS_PV.get(int(self.env.gc.act), 1.0)
                 risk = EXPERT_BOSS_RISK if boss_root else 0.0
