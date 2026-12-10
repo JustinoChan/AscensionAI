@@ -26,7 +26,10 @@ NET = os.environ.get("PRIOR_NET", "nets/exi1/rollout.npz")
 VARIANTS = [("base", {})] + [("c%g" % c, {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": c}) for c in (2.0, 5.0, 10.0, 20.0)] +            [("c5roll", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET})]
 if os.environ.get("PRIOR_CSWEEP"):   # c sweep around c=5, all with NET as root prior + play-out policy
     VARIANTS = [("base", {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET})] +                [("c%groll" % c, {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": c, "_ROLL": NET}) for c in (3.0, 10.0)]
-if os.environ.get("PRIOR_BOSSP"):   # boss-specific RL prior (HONEST_BOSS_PRIOR) vs exi1 prior in boss fights, stacked mainline otherwise
+if os.environ.get("PRIOR_CSWEEPG"):   # root-prior weight c under the stacked mainline (all fights): c=5 (base) vs c=3 vs c=10
+    _m = {"HONEST_ROOT_NET": NET, "_ROLL": NET, "HONEST_GAMMA_BOSS": 0.99}
+    VARIANTS = [("base", dict(_m, HONEST_ROOT_C=5.0)), ("c3roll", dict(_m, HONEST_ROOT_C=3.0)), ("c10roll", dict(_m, HONEST_ROOT_C=10.0))]
+elif os.environ.get("PRIOR_BOSSP"):   # boss-specific RL prior (HONEST_BOSS_PRIOR) vs exi1 prior in boss fights, stacked mainline otherwise
     _m = {"HONEST_ROOT_NET": NET, "HONEST_ROOT_C": 5.0, "_ROLL": NET, "HONEST_GAMMA_BOSS": 0.99}
     _bp = os.environ["PRIOR_BOSSP"]
     VARIANTS = [("base", dict(_m)), ("bossp", dict(_m, HONEST_BOSS_PRIOR=(dict(x.split("=", 1) for x in _bp.split(";")) if "=" in _bp else {"*": _bp})))]
