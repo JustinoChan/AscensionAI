@@ -1,0 +1,5 @@
+continuation gate (sim_logs/cont_csweep): 268 runs reached Act 2; arms switch on there for the rest of the run
+  base    run wins 134 (50.0%)  mean floor 43.8
+  c3roll  run wins 122 (45.5%)  mean floor 44.4   vs base: flips 40/28 p=0.182
+  c10roll run wins 127 (47.4%)  mean floor 43.5   vs base: flips 40/33 p=0.483
+BEST base
