@@ -84,7 +84,7 @@ The 1-ply score of a candidate is the mean over K sampled worlds of a discounted
 |---|---|---|---|---|---|
 | exi1 greedy, no search | **3/100 (3%)** | 23.6 | **0.9** | ~96,000 | ~370 |
 | 1-ply K=4 | **23/100 (23%)** | 37.9 | 25 | ~3,400 | ~20 |
-| 1-ply K=8 | *running: 5/11 so far* | 42.7 so far | ~41 | ~2,100 | ~12 |
+| 1-ply K=8 | **29/100 (29%)** | 39.9 | 33 | ~2,600 | ~12 |
 | mainline K=64 (eval500, for reference) | 51% (eval500) | 43.7 | ~490 | ~180 | ~1 |
 
 - About 330 decisions per run in greedy play: ~236 combat and ~96 other.
@@ -110,7 +110,7 @@ The 1-ply score of a candidate is the mean over K sampled worlds of a discounted
   - Trained on 350k REWARDS / MAP states from deck-PPO rounds 11–17 (~35k runs), 10% of runs held out.
   - **Held-out AUC 0.734**, log-loss 0.561 vs 0.655 for a constant, **ECE 0.016** (well calibrated).
   - Overfits after the first epoch.
-  - W2 (dropout + weight decay) is training.
+  - **W2** (dropout + weight decay, `w_train2.py`): AUC 0.734, log-loss 0.560, ECE 0.012. It is marginally better, so the gate (job 188) will use it.
 - **Flag `HONEST_W_NET` (default off, byte-identical when off):**
   - Replaces the flat POTION_VALUE with a W-based price: [W(s) − W(s with one potion slot emptied)] / (dW/dHP), in HP units.
   - Smoke test: W prices potions at **~1.5–3 HP**, against the hand-tuned flat 10.

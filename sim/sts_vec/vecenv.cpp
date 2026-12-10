@@ -12,6 +12,7 @@
 #include <pybind11/numpy.h>
 #include <pybind11/stl.h>
 #include <algorithm>
+#include <cmath>
 #include <array>
 #include <cstdint>
 #include <memory>
@@ -250,6 +251,14 @@ public:
                 std::fill(o.at, o.at + A, 0); std::fill(o.asub, o.asub + A, 0);
                 std::fill(o.ap0, o.ap0 + A, -1); std::fill(o.ap1, o.ap1 + A, -1);
                 if (!envs[i].done && envs[i].gc.outcome == GameOutcome::UNDECIDED) encode1(envs[i], o);
+                for (int q = 0; q < o.nt * F; ++q) {            // guard: uninitialized event fields etc. must not explode
+                    float &x = o.tf[q];
+                    if (!std::isfinite(x)) x = 0.f; else x = std::min(20.f, std::max(-20.f, x));
+                }
+                for (int q = 0; q < o.na * AF; ++q) {
+                    float &x = o.af[q];
+                    if (!std::isfinite(x)) x = 0.f; else x = std::min(20.f, std::max(-20.f, x));
+                }
             }, /*release=*/false);
         }
         std::uint64_t tot = 0; for (auto v : ovf) tot += v;

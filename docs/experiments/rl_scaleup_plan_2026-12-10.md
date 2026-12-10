@@ -71,6 +71,24 @@ These two show that 90%+ is reachable on our exact game **honestly and on deskto
     - With a 6-layer, width-256 transformer (5.6M params, bf16 on the RTX 3070) choosing every action: **~6.9k decisions/s at 256 games and ~15k decisions/s at 512–1,024 games**. That is 92–96% GPU time, while the job queue was using the other cores.
     - Caveat: random-policy games die early, so their decks are small. Realistic token counts will lower this, but it stays well above the 2,000 target.
 
+- **P1 started (Dec 10, ~01:10 PT):**
+  - **Model:** `p1_model.py`, one entity transformer for combat and out-of-combat.
+    - 6 fused-attention blocks, width 256, about 5.6M params.
+    - Pointer action head; value head on the global token plus the mean of all tokens.
+  - **Self-play PPO:** `p1_ppo.py`, run as `p1_run.sh`, auto-resuming after crashes; output in `nets/p1a`.
+    - 512 games × 32 decisions per iteration; GAE γ 0.999, λ 0.95; 2 epochs, minibatch 2048, clip 0.2, entropy 0.01.
+    - Shaped reward: +0.01 per floor, +0.03 per elite won, +0.15 per boss won, +1 win, −0.1 death, plus a potential-based HP fraction term.
+    - Failure-weighted boss/elite restarts: 25% of new games start from a saved boss or elite entry with resampled hidden information.
+    - Starts from scratch; the warm start is not ready yet.
+    - About 1.6–1.9k decisions/s including training, roughly 150M a day.
+  - **Warm-start data:**
+    - `p1_teacher.py` logs mainline K=8 play: every move plus the search root scores.
+    - Six idle-priority workers run until jobs 184–188 free the cores.
+    - The BC trainer (`p1_bc.py`) replays the logs in `sts_vecenv`, so no states are stored.
+  - **Dev evals:** greedy play, no search, on 500 p1-dev seeds every 90 minutes (`p1_watch.sh`, written to `nets/p1a/evals.jsonl`).
+    - First eval: iteration 10, about 160k decisions, mean floor 14.4, 0 wins.
+    - For comparison, the exi1 net played greedily reaches floor 23.6 and wins 3%.
+
 **Rules:**
 - Honest everywhere: the seed is never read, including by the critic.
 - No human data.
