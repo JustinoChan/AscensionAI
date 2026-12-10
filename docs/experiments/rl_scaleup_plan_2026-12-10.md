@@ -52,6 +52,25 @@ These two show that 90%+ is reachable on our exact game **honestly and on deskto
 | M5 | **P1b** self-play PPO at scale | shaped reward, boss/elite restarts, small search as teacher on a fraction of moves; first gated checkpoint via continuation gate and eval500 | Dec 20 |
 | M6 | **P2** honest search on top of the new net | eval500 vs the mainline, then the Monday fresh-seed check; keep training | Dec 28 |
 
+### Progress
+
+- **M1 done (Dec 10):** see `rl_gap_facts_2026-12-10.md`. The K=8 row is still filling in.
+- **M2 queued:** job 188, after job 186.
+- **M3 (P0) done (Dec 10):** `sim/sts_vec/vecenv.cpp` is a separate pybind module, `sts_vecenv`, built in `~/sts_vec` so it never touches the running `slaythespire` module.
+  - **What it does:**
+    - Steps N Ironclad games in lockstep with the same action semantics as StsEnv, multithreaded with the GIL released.
+    - Writes honest entity tokens straight into numpy buffers:
+      - up to 200 tokens per game (type, id, sub-id, 32 features);
+      - up to 128 action tokens per game, each pointing at the card, target, option or map node it uses.
+    - Save/restore snapshots, with optional hidden-info resampling, for restarts.
+  - **Determinism:**
+    - 20 runs played by the real Python stack (rl15 + greedy exi1, floors up to 33): 6,089 logged steps replayed in lockstep with 4 threads, **0 mismatches** in floor, HP, gold, combat flag, legal-action count and outcome after every step.
+    - Random-policy replays: 969 steps, 0 mismatches; lockstep with 1 and 4 threads is identical.
+  - **Throughput (`vec_bench.py`):**
+    - Env + encoding alone: ~190k decisions/s (random actions, 4 threads).
+    - With a 6-layer, width-256 transformer (5.6M params, bf16 on the RTX 3070) choosing every action: **~6.9k decisions/s at 256 games and ~15k decisions/s at 512–1,024 games**. That is 92–96% GPU time, while the job queue was using the other cores.
+    - Caveat: random-policy games die early, so their decks are small. Realistic token counts will lower this, but it stays well above the 2,000 target.
+
 **Rules:**
 - Honest everywhere: the seed is never read, including by the critic.
 - No human data.
