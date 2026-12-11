@@ -100,6 +100,26 @@ These two show that 90%+ is reachable on our exact game **honestly and on deskto
     - **Greedy dev eval (500 p1-dev seeds, no search): 74/500 wins (14.8%), mean floor 33.0.**
     - An earlier checkpoint (~1,500 iterations) scored 28/500, floor 24.5.
   - **Self-play seeded from BC (`nets/p1b`), started Dec 10 ~16:00 PT.** Same PPO settings as p1a; dev evals every 90 minutes.
+    - It forgot. Dev wins went 74 (BC) → 6, 8, 0, 0 over ~20M decisions, while mean floor stayed around 26–29.
+    - Cause: BC's value head was miscalibrated for the shaped returns (critic loss ~1.6 at the start), so early advantages were noise.
+    - Also, value gradients move the shared trunk: critic-only training drifted the policy (KL 0.06).
+  - **Fix: `nets/p1d`, started Dec 10 ~22:25 PT.** New flags in `p1_ppo.py`, all off by default:
+    - `--lr 3e-5`;
+    - `--vf_warmup 30`: policy and entropy loss off for the first 30 iterations;
+    - `--kl_bc 0.2`: KL(BC‖π) toward the frozen BC net, active during the warm-up too.
+
+    | iteration | decisions | dev wins / 500 | mean floor |
+    |---|---|---|---|
+    | 0 (BC) | 0 | 74 | 33.0 |
+    | 100 | ~1.6M | 93 | 35.4 |
+    | 200 | ~3.3M | 103 | 36.3 |
+    | 300 | ~4.9M | 114 | 37.2 |
+    | 400 | ~6.6M | 115 | 37.2 |
+    | 500 | ~8.2M | 126 (25.2%) | 37.6 |
+    | 600 | ~9.8M | 114 | 37.9 |
+
+    - Self-play now improves on BC instead of erasing it. Greedy, no search, it is near the K=8 teacher's ~29% (different seed set).
+    - Numbered checkpoints are kept every 100 iterations from 600 on (`p1_keep.sh`).
 
 **Rules:**
 - Honest everywhere: the seed is never read, including by the critic.

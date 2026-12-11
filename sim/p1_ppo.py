@@ -18,6 +18,7 @@ import p1_model as M
 ap = argparse.ArgumentParser()
 ap.add_argument("outdir"); ap.add_argument("--ne", type=int, default=512); ap.add_argument("--L", type=int, default=32)
 ap.add_argument("--iters", type=int, default=1000000); ap.add_argument("--init", default="")
+ap.add_argument("--kl_bc", type=float, default=0.0); ap.add_argument("--ref", default=""); ap.add_argument("--vf_warmup", type=int, default=0)
 ap.add_argument("--lr", type=float, default=1e-4); ap.add_argument("--epochs", type=int, default=2)
 ap.add_argument("--mb", type=int, default=2048); ap.add_argument("--clip", type=float, default=0.2)
 ap.add_argument("--ent", type=float, default=0.01); ap.add_argument("--vf", type=float, default=0.5)
@@ -43,6 +44,11 @@ if os.path.exists(os.path.join(a.outdir, "ppo.pt")):       # resume
     net.load_state_dict(ck["model"]); start_it = ck.get("it", 0); next_seed = ck.get("next_seed", 0)
 elif a.init:
     ck = torch.load(a.init, map_location=dev); net.load_state_dict(ck["model"] if "model" in ck else ck)
+ref = None
+if a.kl_bc > 0:                                   # frozen reference policy (BC) for a KL anchor
+    ref = M.Net().to(dev); rk = torch.load(a.ref or a.init, map_location=dev)
+    ref.load_state_dict(rk["model"] if "model" in rk else rk); ref.eval()
+    for p_ in ref.parameters(): p_.requires_grad_(False)
 opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=0.0, betas=(0.9, 0.99), eps=1e-6)
 if os.path.exists(os.path.join(a.outdir, "ppo.pt")) and "opt" in ck:
     opt.load_state_dict(ck["opt"])
@@ -202,7 +208,14 @@ for it in range(start_it, a.iters):
             pl = -torch.min(ratio * ad, torch.clamp(ratio, 1 - a.clip, 1 + a.clip) * ad).mean()
             p = logp_all.exp(); ent = -(p * logp_all.masked_fill(~tb["am"], 0)).sum(-1).mean()
             vl = Fn.mse_loss(val, torch.from_numpy(retf[mb]).to(dev))
-            loss = pl + a.vf * vl - a.ent * ent
+            pmul = 0.0 if it < a.vf_warmup else 1.0          # critic-only warm-up
+            loss = pmul * (pl - a.ent * ent) + a.vf * vl
+            if ref is not None:
+                with torch.no_grad():
+                    rlp = Fn.log_softmax(ref(tb)[0], -1)
+                klb = (rlp.exp() * (rlp - logp_all)).masked_fill(~tb["am"], 0).sum(-1).mean()
+                loss = loss + a.kl_bc * klb             # anchor also during warm-up (value grads move the shared trunk)
+                stats["kl_bc"] += float(klb)
             opt.zero_grad(set_to_none=True); loss.backward()
             gn = torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0); opt.step()
             with torch.no_grad():
