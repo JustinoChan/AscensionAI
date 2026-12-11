@@ -1,0 +1,5 @@
+W net: nets/w2/w.npz
+continuation gate (sim_logs/cont_wpot): 272 runs reached Act 2; arms switch on there for the rest of the run
+  base    run wins 127 (46.7%)  mean floor 44.4
+  wpot    run wins 123 (45.2%)  mean floor 43.7   vs base: flips 34/30 p=0.708
+BEST base
