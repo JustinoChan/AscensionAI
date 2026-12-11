@@ -28,7 +28,7 @@ ap.add_argument("--boss_r", type=float, default=0.15); ap.add_argument("--win_r"
 ap.add_argument("--death_r", type=float, default=-0.1); ap.add_argument("--hp_r", type=float, default=0.1)
 ap.add_argument("--restart_p", type=float, default=0.0); ap.add_argument("--snap_max", type=int, default=4000)
 ap.add_argument("--save_every", type=int, default=25); ap.add_argument("--seed_base", type=int, default=3000000019)
-ap.add_argument("--seed_step", type=int, default=4349); ap.add_argument("--value_from_bc", action="store_true")
+ap.add_argument("--seed_step", type=int, default=4349); ap.add_argument("--tok_budget", type=int, default=120000); ap.add_argument("--value_from_bc", action="store_true")
 a = ap.parse_args()
 os.makedirs(a.outdir, exist_ok=True)
 LOG = open(os.path.join(a.outdir, "train.jsonl"), "a")
@@ -175,13 +175,23 @@ for it in range(start_it, a.iters):
         G[k] = G[k].long()
     G["tm"] = G["tm"].bool(); G["am"] = G["am"].bool(); G["tf"] = G["tf"].float(); G["af"] = G["af"].float()
     net.train(); stats = collections.defaultdict(float); nmb = 0
+    lens = OBS["tm"].sum(-1)[T_idx, I_idx].astype(np.int64); alens = OBS["am"].sum(-1)[T_idx, I_idx].astype(np.int64)
     for ep in range(a.epochs):
-        perm = rng.permutation(N)
-        for s0 in range(0, N, a.mb):
-            mb = perm[s0:s0 + a.mb]
-            # gather minibatch from per-step obs
+        # length-bucketed minibatches under a token budget (a few huge-deck games must not pad every batch to 200)
+        order = np.argsort(lens + rng.random(N) * 4)
+        mbs, cur, mx = [], [], 0
+        for j in order:
+            m2 = max(mx, lens[j])
+            if cur and ((len(cur) + 1) * m2 > a.tok_budget or len(cur) >= a.mb):
+                mbs.append(np.array(cur)); cur, m2 = [], lens[j]
+            cur.append(j); mx = m2
+        if cur:
+            mbs.append(np.array(cur))
+        rng.shuffle(mbs)
+        for mb in mbs:
             fi = flat[torch.from_numpy(mb).to(dev)]
-            tb = {k: G[k][fi] for k in G}
+            tl_ = max(1, int(lens[mb].max())); al_ = max(1, int(alens[mb].max()))
+            tb = {k: (G[k][fi][:, :tl_] if k in M.TOK_KEYS else G[k][fi][:, :al_]) for k in G}
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 lg, val = net(tb)
             logp_all = Fn.log_softmax(lg, -1)

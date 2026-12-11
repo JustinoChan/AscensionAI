@@ -87,7 +87,19 @@ These two show that 90%+ is reachable on our exact game **honestly and on deskto
     - The BC trainer (`p1_bc.py`) replays the logs in `sts_vecenv`, so no states are stored.
   - **Dev evals:** greedy play, no search, on 500 p1-dev seeds every 90 minutes (`p1_watch.sh`, written to `nets/p1a/evals.jsonl`).
     - First eval: iteration 10, about 160k decisions, mean floor 14.4, 0 wins.
-    - For comparison, the exi1 net played greedily reaches floor 23.6 and wins 3%.
+    - For comparison, the exi1 net played greedily reaches floor 23.6 and wins 3% (on the bench-selfplay seeds, not the dev seeds).
+- **Dec 10 update:**
+  - **From-scratch self-play (`nets/p1a`), paused at iteration ~175 (~2.9M decisions).**
+    - Dev evals: iteration 10 floor 14.4; 120: 15.7; 140: 15.5; 150: 17.3; 160: 16.9. 0 wins throughout.
+    - Overnight, a few games reached the 200-token cap. Every minibatch was then padded to 200 tokens and overflowed GPU memory, so iterations took 600–1,400 s.
+    - Fix: minibatches are bucketed by length under a token budget (`--tok_budget`, default 120k).
+    - Training BC and PPO on the 8 GB GPU at the same time thrashes memory, so the two run one after the other.
+  - **BC warm start (`nets/p1bc2`):**
+    - Trained on 3,228 teacher games (~1.1M decisions, mainline K=8): 9,000 iterations, ~8M states seen.
+    - Validation move agreement plateaued at ~0.72. The value head overfits (validation BCE rises), so its value weight is down to 0.05.
+    - **Greedy dev eval (500 p1-dev seeds, no search): 74/500 wins (14.8%), mean floor 33.0.**
+    - An earlier checkpoint (~1,500 iterations) scored 28/500, floor 24.5.
+  - **Self-play seeded from BC (`nets/p1b`), started Dec 10 ~16:00 PT.** Same PPO settings as p1a; dev evals every 90 minutes.
 
 **Rules:**
 - Honest everywhere: the seed is never read, including by the critic.
