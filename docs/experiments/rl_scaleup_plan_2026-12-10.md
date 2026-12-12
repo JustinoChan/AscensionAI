@@ -120,6 +120,31 @@ These two show that 90%+ is reachable on our exact game **honestly and on deskto
 
     - Self-play now improves on BC instead of erasing it. Greedy, no search, it is near the K=8 teacher's ~29% (different seed set).
     - Numbered checkpoints are kept every 100 iterations from 600 on (`p1_keep.sh`).
+- **Dec 11–12: P2, honest search on the P1 net (`p2_search.py`).**
+  - **Search:**
+    - In combat, the net's top M=4 moves are each tried in K determinized copies. Hidden info is resampled, never read.
+    - The net plays each copy greedily to the end of the fight.
+    - Score: final HP (−50 if lost) − 10 per potion used + 5·logπ.
+    - Out of combat, the net plays greedily.
+  - **200 dev seeds, p1d iteration 600:**
+
+    | setup | wins / 200 | mean floor |
+    |---|---|---|
+    | greedy | 47 | 38.4 |
+    | K=4 | 90 | 44.3 |
+    | K=8 | 104 | 46.1 |
+
+  - **eval500, p1d iteration 3300 (frozen by a latest-checkpoint rule fixed in advance), K=8/M=4:**
+    - **315/500 (63.0%)** vs mainline 257/500 (51.4%) on the same seeds.
+    - Flips 122/64, exact McNemar p = 3·10⁻⁵. Mean floor 47.1 vs 43.7.
+    - ~26 s per game, batched 32 at a time on the GPU. The mainline takes ~490 CPU-s per game.
+    - eval500 is a selection set.
+  - **Pre-registered fresh-seed confirm test** (expensive-change rule; `sim/PREREG_p2_confirm.txt`), started Dec 12 08:00 PT:
+    - 1000 seeds 70003 + i·1000099.
+    - A = `MAINLINE_CONFIRMED.env` (job 192); B = the frozen net + K=8/M=4 search.
+    - B is adopted iff it wins more games with exact McNemar p < 0.05.
+  - **p1d dev evals (greedy, no search):** iteration 1920: 175; 2310: 153; 2720: 155; 3130: 169; 3390: 170 of 500.
+    - Since the 60k token budget, speed is ~1,250 decisions/s.
 
 **Rules:**
 - Honest everywhere: the seed is never read, including by the critic.
