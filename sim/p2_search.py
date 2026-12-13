@@ -4,7 +4,7 @@ Out of combat: the net plays greedily. In combat, every decision: the top-M move
 determinized copies of the current state (hidden info resampled from a fresh random stream: the true draw order, enemy
 rolls and seed are never read), then the net plays each copy greedily to the end of the fight. Score per move:
 mean(final HP, or -50 if the fight is lost) + c * log pi(move). K=0 means plain greedy play (sanity baseline)."""
-import argparse, json, time
+import argparse, json, os, time
 import numpy as np, torch
 import torch.nn.functional as Fn
 import p1_model as M
@@ -103,15 +103,20 @@ def step_games(acts, rows):
 
 seeds = [a.seed0 + i * a.step for i in range(a.n)]
 res, t0 = [], time.time()
+if a.out and os.path.exists(a.out):          # resume: keep finished seeds, play only the missing ones
+    for l in open(a.out):
+        d = json.loads(l); res.append((d["seed"], d["win"], d["floor"]))
+    have = {x[0] for x in res}; seeds = [s for s in seeds if s not in have]
 for b in range(0, len(seeds), G):
-    res += play_block(seeds[b:b + G])
+    blk = play_block(seeds[b:b + G]); res += blk
+    if a.out:                                 # per-seed results written as each block finishes
+        with open(a.out, "a") as f:
+            for s_, w, fl in blk:
+                f.write(json.dumps({"seed": s_, "win": w, "floor": fl, "K": K}) + "\n")
+            f.flush(); os.fsync(f.fileno())
     print(json.dumps({"done": len(res), "wins": sum(x[1] for x in res), "floor": float(np.mean([x[2] for x in res])),
                       "secs": round(time.time() - t0)}), flush=True)
 out = {"ckpt": a.ckpt, "K": K, "pv": a.pv, "M": Mx, "c": a.c, "seed0": a.seed0, "n": a.n, "step": a.step,
        "wins": sum(x[1] for x in res), "win_rate": sum(x[1] for x in res) / len(res),
        "mean_floor": float(np.mean([x[2] for x in res])), "secs": round(time.time() - t0)}
 print(json.dumps(out), flush=True)
-if a.out:
-    with open(a.out, "a") as f:
-        for s, w, fl in res:
-            f.write(json.dumps({"seed": s, "win": w, "floor": fl, "K": K}) + "\n")

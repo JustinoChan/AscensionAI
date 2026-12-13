@@ -84,3 +84,9 @@ The continuation gate agreed with eval500 on all 3 arms. The fight-only boss gat
 B ≥ A, so **the stack is confirmed**: `MAINLINE_CONFIRMED.env` = rl15 + boss γ0.99 (+ PV10, exi1 prior and play-outs). The **official fresh-seed win rate is 47.1%**.
 
 The same configuration scores 51.2% on eval500 + eval500b. Those sets were used for selection, so that figure is optimistic.
+
+**2026-12-13, P2 pre-registered confirm test** (expensive change; `sim/PREREG_p2_confirm.txt`). 1000 fresh seeds (70003 + i·1000099), paired:
+- A, the confirmed mainline (rl15 + honest K=64 + boss γ0.99 + PV10 + exi1): **488/1000 (48.8%)**.
+- B, P2: one P1 entity-transformer net (p1d iteration 3300, frozen) for every decision + honest K=8/M=4 search with net play-outs, potions priced at 10: **634/1000 (63.4%)**.
+- Exact McNemar **p=2.61792e-13**. Status: **adopted, confirmed** (MAINLINE_KIND=p2).
+- Note: the laptop restarted mid-test; A resumed its missing seeds and B re-ran from seed 0 (see the PREREG resume note).
