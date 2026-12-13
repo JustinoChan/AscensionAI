@@ -3,7 +3,7 @@
 cd "$HOME/sts"
 D=$(date +%F); [ "$(date +%u)" = 1 ] && [ "$(date +%H)" -ge 8 ] && [[ "$D" > "2026-12-06" ]] || exit 0
 M=sim_logs/weekly/QUEUED_$D; [ -f $M ] && exit 0
-python3 jobq.py add "WEEKLY CHECK $D: stacked mainline vs last confirmed, 1000 fresh pre-registered seeds" -- "./weekly_check.sh $D" > /dev/null
+python3 jobq.py add "WEEKLY CHECK $D: stacked mainline vs last confirmed, 1000 fresh pre-registered seeds" -- "./weekly_check_p2.sh $D" > /dev/null
 python3 jobq.py add "push results (weekly check $D)" -- "MSG=\"Weekly check $D (auto-generated)\" ./push_results.sh" > /dev/null
 F=sim_logs/weekly/AFTER_$D.txt                     # optional follow-up jobs: lines "est_hours|name|command"
 [ -f $F ] && while IFS='|' read -r EST NAME CMD; do

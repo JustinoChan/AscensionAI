@@ -1,0 +1,8 @@
+A = sim_logs/honest/p2conf_A
+B = nets/p2/p2conf_B.jsonl
+paired seeds: 1000 (A has 1000, B has 1000)
+wins   A 488 (48.8%)   B 634 (63.4%)
+win flips: A-only 128, B-only 274 -> exact McNemar p = 2.62e-13
+avg floor A 42.98  B 46.84
+VERDICT_STATS wa=488 wb=634 p=2.61792e-13 n=1000
+VERDICT: PASS (B 634 vs A 488 of 1000, p=2.61792e-13) -> P2 adopted as the confirmed mainline
