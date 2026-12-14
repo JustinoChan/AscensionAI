@@ -166,6 +166,16 @@ public:
     }
     std::vector<long long> info(int i) const { const Env &e = envs.at(i); return {(long long)(std::uintptr_t)&e, (long long)(std::uintptr_t)&e.gc, e.done, e.steps, (int)e.gc.screenState, (long long)sizeof(Env)}; }
     void clear_snaps() { snaps.clear(); }
+    // copy game i of this VecEnv into slot j of dst (another VecEnv, e.g. search scratch); det != 0 resamples hidden info
+    void copy_to(VecEnv &dst, int i, int j, std::uint64_t det) {
+        const Env &s = envs.at(i); Env &e = dst.envs.at(j);
+        e.gc = sts::honest::copyGame(s.gc); e.bc = s.bc; e.inCombat = s.inCombat;
+        e.done = e.gc.outcome != GameOutcome::UNDECIDED; e.stuck = false; e.steps = 0; e.invalid = 0; e.seed = s.seed;
+        if (det) {
+            sts::honest::determinizeGame(e.gc, det);
+            if (e.inCombat) sts::honest::determinizeBattle(e.bc, det * 0x9E3779B97F4A7C15ULL + 1ULL);
+        }
+    }
     int n_snaps() const { return static_cast<int>(snaps.size()); }
 
     // ---- one step; identical semantics to StsEnv.step ----
@@ -619,6 +629,7 @@ PYBIND11_MODULE(sts_vecenv, m) {
         .def("restore", &vec::VecEnv::restore, py::arg("i"), py::arg("slot"), py::arg("det") = 0)
         .def("info", &vec::VecEnv::info)
         .def("clear_snaps", &vec::VecEnv::clear_snaps)
+        .def("copy_to", &vec::VecEnv::copy_to, py::arg("dst"), py::arg("i"), py::arg("j"), py::arg("det") = 0)
         .def("n_snaps", &vec::VecEnv::n_snaps)
         .def("step", &vec::VecEnv::step)
         .def("step1", &vec::VecEnv::step1)
