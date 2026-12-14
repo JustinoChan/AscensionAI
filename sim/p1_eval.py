@@ -9,10 +9,10 @@ import p1_model as M
 ap = argparse.ArgumentParser()
 ap.add_argument("ckpt"); ap.add_argument("seed0", type=int); ap.add_argument("n", type=int); ap.add_argument("step", type=int)
 ap.add_argument("--sample", action="store_true"); ap.add_argument("--out", default=""); ap.add_argument("--threads", type=int, default=4)
-ap.add_argument("--max_steps", type=int, default=6000)
+ap.add_argument("--max_steps", type=int, default=6000); ap.add_argument("--dev", default="cuda")
 a = ap.parse_args()
-net = M.Net().cuda().eval()
-ck = torch.load(a.ckpt, map_location="cuda")
+net = M.Net().to(a.dev).eval()
+ck = torch.load(a.ckpt, map_location=a.dev)
 net.load_state_dict(ck["model"] if "model" in ck else ck)
 v = M.V.VecEnv(a.n, 0, a.threads)
 seeds = [a.seed0 + i * a.step for i in range(a.n)]
@@ -25,7 +25,7 @@ for t in range(a.max_steps):
     if not live.any():
         break
     M.encode(v, B)
-    act, _, _ = M.act(net, B, a.n, greedy=not a.sample)
+    act, _, _ = M.act(net, B, a.n, greedy=not a.sample, dev=a.dev)
     dec += int(live.sum())
     v.step(act)
 st = v.state()

@@ -30,11 +30,16 @@ ap.add_argument("--death_r", type=float, default=-0.1); ap.add_argument("--hp_r"
 ap.add_argument("--restart_p", type=float, default=0.0); ap.add_argument("--snap_max", type=int, default=4000)
 ap.add_argument("--save_every", type=int, default=25); ap.add_argument("--seed_base", type=int, default=3000000019)
 ap.add_argument("--seed_step", type=int, default=4349); ap.add_argument("--tok_budget", type=int, default=120000); ap.add_argument("--value_from_bc", action="store_true")
+# expert iteration: honest K-sample search (p2_lib) as teacher on a fraction of combat moves (default off)
+ap.add_argument("--exit_p", type=float, default=0.0); ap.add_argument("--exit_max", type=int, default=64)
+ap.add_argument("--exit_K", type=int, default=8); ap.add_argument("--exit_M", type=int, default=4)
+ap.add_argument("--exit_pv", type=float, default=10.0); ap.add_argument("--exit_c", type=float, default=5.0)
+ap.add_argument("--exit_w", type=float, default=1.0); ap.add_argument("--dev", default="cuda")
 a = ap.parse_args()
 os.makedirs(a.outdir, exist_ok=True)
 LOG = open(os.path.join(a.outdir, "train.jsonl"), "a")
 STATE_P = os.path.join(a.outdir, "state.json")
-dev = "cuda"
+dev = a.dev
 rng = np.random.default_rng(int(time.time()))
 
 net = M.Net().to(dev)
@@ -56,6 +61,9 @@ if os.path.exists(os.path.join(a.outdir, "ppo.pt")) and "opt" in ck:
 NE, L = a.ne, a.L
 v = M.V.VecEnv(NE, 0, a.threads)
 B = M.buffers(NE)
+if a.exit_p > 0:
+    import p2_lib
+    SCR = M.V.VecEnv(a.exit_max * a.exit_K * a.exit_M, 0, a.threads); BS = M.buffers(SCR.size())
 ROOM_ELITE, ROOM_BOSS = 3, 6     # sts Room enum: SHOP=0, REST, EVENT, ELITE, MONSTER, TREASURE, BOSS, ...
 
 
@@ -95,7 +103,7 @@ for it in range(start_it, a.iters):
     t_it = time.time()
     acts = np.zeros((L, NE), np.int64); logps = np.zeros((L, NE), np.float32)
     vals = np.zeros((L + 1, NE), np.float32); rews = np.zeros((L, NE), np.float32); dones = np.zeros((L, NE), np.float32)
-    valid = np.zeros((L, NE), bool)
+    valid = np.zeros((L, NE), bool); tgts = np.full((L, NE), -1, np.int64); t_exit = 0.0
     net.eval()
     for t in range(L):
         M.encode(v, B)
@@ -110,6 +118,15 @@ for it in range(start_it, a.iters):
             smp = torch.distributions.Categorical(logits=logp).sample()
             a_[rows] = smp.int().cpu().numpy(); lp_[rows] = logp.gather(1, smp[:, None])[:, 0].cpu().numpy()
             vv[rows] = val.cpu().numpy()
+            if a.exit_p > 0:                      # search-as-teacher labels; the game still plays the sampled move
+                te = time.time(); sn = v.state()
+                pick = [r for r, i in enumerate(rows) if sn["in_combat"][i] == 1 and sn["n_legal"][i] > 1 and rng.random() < a.exit_p][: a.exit_max]
+                if pick:
+                    lpn = logp.float().cpu().numpy()
+                    idxs = [int(rows[r]) for r in pick]
+                    lps = [lpn[r][: sn["n_legal"][rows[r]]] for r in pick]
+                    tgts[t, idxs] = p2_lib.search(net, v, B, idxs, lps, SCR, BS, a.exit_K, a.exit_M, a.exit_pv, a.exit_c, rng, dev=dev)
+                t_exit += time.time() - te
         # store trimmed token view for training (fp16 features)
         for k in M.TOK_KEYS + M.ACT_KEYS:
             OBS[k][t] = B[k]
@@ -166,7 +183,7 @@ for it in range(start_it, a.iters):
     N = len(idx)
     T_idx = np.array([x[0] for x in idx]); I_idx = np.array([x[1] for x in idx])
     advf = adv[T_idx, I_idx]; advf = (advf - advf.mean()) / (advf.std() + 1e-8)
-    retf = ret[T_idx, I_idx]; lpf = logps[T_idx, I_idx]; actf = acts[T_idx, I_idx]
+    retf = ret[T_idx, I_idx]; lpf = logps[T_idx, I_idx]; actf = acts[T_idx, I_idx]; tgtf = tgts[T_idx, I_idx]
     # move the whole rollout to the GPU once (trimmed to this iteration's max token / action counts)
     tl = max(1, int(OBS["tm"].sum(-1).max())); al = max(1, int(OBS["am"].sum(-1).max()))
     flat = torch.from_numpy(T_idx * NE + I_idx).to(dev)
@@ -216,6 +233,12 @@ for it in range(start_it, a.iters):
                 klb = (rlp.exp() * (rlp - logp_all)).masked_fill(~tb["am"], 0).sum(-1).mean()
                 loss = loss + a.kl_bc * klb             # anchor also during warm-up (value grads move the shared trunk)
                 stats["kl_bc"] += float(klb)
+            if a.exit_p > 0:                          # cross-entropy toward the search's move on labelled states
+                tg = torch.from_numpy(tgtf[mb]).to(dev); m_ = tg >= 0
+                if bool(m_.any()):
+                    lpt = logp_all[m_].gather(1, tg[m_][:, None])[:, 0]
+                    loss = loss + pmul * a.exit_w * (-lpt.mean())
+                    stats["exit_ce"] += float(-lpt.mean()); stats["exit_agree"] += float((logp_all[m_].argmax(-1) == tg[m_]).float().mean())
             opt.zero_grad(set_to_none=True); loss.backward()
             gn = torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0); opt.step()
             with torch.no_grad():
@@ -231,7 +254,7 @@ for it in range(start_it, a.iters):
            "win_fresh": float(np.mean([e[0] for e in fresh])) if fresh else None,
            "floor_fresh": float(np.mean([e[1] for e in fresh])) if fresh else None,
            "win_restart": float(np.mean([e[0] for e in ep_stats if not e[2]])) if any(not e[2] for e in ep_stats) else None,
-           "snaps": len(snaps), "t_roll": round(t_roll, 2), "t_total": round(time.time() - t_it, 2), "tok_len": int(OBS["tm"].sum(-1).max()), "ret_mean": float(retf.mean()), **{k: v_ / max(1, nmb) for k, v_ in stats.items()}}
+           "snaps": len(snaps), "exit_labels": int((tgts >= 0).sum()), "t_exit": round(t_exit, 2), "t_roll": round(t_roll, 2), "t_total": round(time.time() - t_it, 2), "tok_len": int(OBS["tm"].sum(-1).max()), "ret_mean": float(retf.mean()), **{k: v_ / max(1, nmb) for k, v_ in stats.items()}}
     print(json.dumps(rec), flush=True); LOG.write(json.dumps(rec) + "\n"); LOG.flush()
     if (it + 1) % a.save_every == 0:
         torch.save({"model": net.state_dict(), "opt": opt.state_dict(), "it": it + 1, "next_seed": next_seed, "args": vars(a)},
