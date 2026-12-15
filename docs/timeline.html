@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AscensionAI timeline</title>
+  <meta name="description" content="Dated log of how AscensionAI went from 0 wins to 67% on Ironclad A0: breakthroughs, setbacks, and the weeks it was stuck.">
+  <style>
+    :root {
+      --ink: #17202a;
+      --muted: #5d6875;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --line: #d8dee7;
+      --grid: #e9edf2;
+      --blue: #1d5f99;
+      --green: #247a3d;
+      --amber: #9b640b;
+      --red: #9f2f2f;
+      --navy: #243447;
+      --band: #f1ece1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: Arial, Helvetica, sans-serif; line-height: 1.5; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 14px 28px; background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 3; }
+    .brand { font-size: 18px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+    nav { display: flex; gap: 18px; flex-wrap: wrap; justify-content: flex-end; font-size: 14px; }
+    nav a { color: var(--ink); font-weight: 700; }
+    nav a[aria-current] { color: var(--blue); }
+    .intro { background: var(--navy); color: #fff; }
+    .intro-inner { max-width: 1080px; margin: 0 auto; padding: 46px 28px 40px; }
+    .intro h1 { margin: 0 0 14px; font-size: clamp(30px, 4.4vw, 52px); line-height: 1.05; }
+    .intro p { margin: 0; max-width: 760px; font-size: 18px; color: #e6edf5; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+    .stat { border: 1px solid rgba(255,255,255,.28); border-radius: 8px; padding: 12px 14px; background: rgba(255,255,255,.06); }
+    .stat span { display: block; font-size: 13px; color: #c9d4e0; }
+    .stat strong { display: block; font-size: 28px; margin-top: 4px; }
+    main { max-width: 1080px; margin: 0 auto; padding: 28px; }
+    section { margin: 18px 0 44px; }
+    h2 { margin: 0 0 10px; font-size: 26px; }
+    .lead { max-width: 820px; color: var(--muted); margin: 0 0 16px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+    .legend i { display: inline-block; vertical-align: -2px; margin-right: 6px; }
+    .legend .l-line { width: 18px; height: 2px; background: var(--blue); vertical-align: 3px; position: relative; }
+    .legend .l-line::after { content: ""; position: absolute; left: 5px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+    .legend .l-sq { width: 10px; height: 10px; background: var(--green); }
+    .legend .l-band { width: 16px; height: 12px; background: var(--band); border: 1px solid #e2d8c4; }
+    #chart { position: relative; width: 100%; }
+    #chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    #chart text { font-family: Arial, Helvetica, sans-serif; }
+    .tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 13px; box-shadow: 0 4px 14px rgba(20,30,40,.12); max-width: 260px; opacity: 0; transition: opacity .08s; }
+    .tip b { display: block; font-size: 15px; }
+    .tip .d { color: var(--muted); }
+    details { margin-top: 12px; font-size: 14px; }
+    summary { cursor: pointer; color: var(--blue); font-weight: 700; }
+    table.data { border-collapse: collapse; width: 100%; margin-top: 8px; }
+    table.data th, table.data td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+    table.data td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .table-scroll { overflow-x: auto; }
+    .keys { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+    .era { margin: 34px 0 8px; }
+    .era h3 { margin: 0; font-size: 21px; }
+    .era p { margin: 4px 0 0; color: var(--muted); max-width: 820px; }
+    ol.tl { list-style: none; margin: 14px 0 0; padding: 0 0 0 18px; border-left: 2px solid var(--line); }
+    ol.tl li { position: relative; margin: 0 0 14px; padding: 12px 14px 12px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+    ol.tl li::before { content: ""; position: absolute; left: -26px; top: 18px; width: 12px; height: 12px; border-radius: 50%; background: var(--panel); border: 2px solid var(--muted); }
+    ol.tl li.win::before { border-color: var(--green); background: var(--green); }
+    ol.tl li.stuck::before { border-color: var(--amber); }
+    ol.tl li.setback::before { border-color: var(--red); }
+    ol.tl li.call::before { border-color: var(--blue); }
+    ol.tl li.win { border-left: 3px solid var(--green); }
+    ol.tl li.stuck { background: #fffaf0; }
+    .when { font-size: 13px; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .kind { display: inline-block; margin-left: 8px; border-radius: 4px; padding: 0 6px; font-size: 12px; font-weight: 700; vertical-align: 1px; }
+    .k-win { background: #dcf0e2; color: var(--green); }
+    .k-stuck { background: #fdf0d2; color: var(--amber); }
+    .k-setback { background: #f7dede; color: var(--red); }
+    .k-call { background: #dfeaf5; color: var(--blue); }
+    .k-step { background: #eceff3; color: var(--muted); }
+    ol.tl h4 { margin: 4px 0 4px; font-size: 16px; }
+    ol.tl p { margin: 0; color: #36424f; }
+    ol.tl p + p { margin-top: 6px; }
+    .num-hl { font-weight: 700; color: var(--ink); }
+    .src { font-size: 13px; margin-top: 6px !important; }
+    .lessons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .lessons .panel h3 { margin: 0 0 6px; font-size: 17px; }
+    .lessons .panel p { margin: 0; color: var(--muted); }
+    footer { border-top: 1px solid var(--line); padding: 24px 28px 34px; color: var(--muted); text-align: center; font-size: 14px; }
+    @media (max-width: 860px) {
+      .topbar { align-items: flex-start; flex-direction: column; padding: 14px 16px; }
+      nav { justify-content: flex-start; gap: 12px; }
+      .intro-inner { padding: 34px 16px 30px; }
+      .intro p { font-size: 16px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat strong { font-size: 22px; }
+      main { padding: 18px 16px; }
+      .panel { padding: 12px; }
+      .lessons { grid-template-columns: 1fr; }
+      ol.tl { padding-left: 14px; }
+      ol.tl li::before { left: -22px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./">AscensionAI</a>
+    <nav aria-label="Primary">
+      <a href="timeline.html" aria-current="page">Timeline</a>
+      <a href="dashboard/">Dashboard</a>
+      <a href="docs.html">Docs</a>
+      <a href="scripts.html">Scripts</a>
+      <a href="experiments/">Experiments</a>
+      <a href="AscensionAI_Technical_Writeup.md">Writeup</a>
+      <a href="https://justinchan.dev">Portfolio</a>
+      <a href="https://github.com/JustinoChan/AscensionAI">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="intro">
+    <div class="intro-inner">
+      <h1>From 0 wins to 67%: the AscensionAI timeline</h1>
+      <p>Every dated step on the way to an Ironclad agent that beats Slay the Spire (Ascension 0, win = Act 3 boss), including the weeks it was stuck. Win rates are for <strong>honest</strong> play: the agent's search samples what a player can't see instead of reading the game's seed. Times are Pacific.</p>
+      <div class="stats">
+        <div class="stat"><span>Win rate, 1,000 fresh seeds</span><strong>67.1%</strong></div>
+        <div class="stat"><span>Honest baseline, Nov 6</span><strong>~1%</strong></div>
+        <div class="stat"><span>Stuck near 50%</span><strong>Nov 23&ndash;Dec 9</strong></div>
+        <div class="stat"><span>Last updated</span><strong>Dec 14, 2026</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section>
+      <h2>Win rate since honest search</h2>
+      <p class="lead">Ironclad A0, one point per change that held up; the line stays flat until the next change replaced it. <strong>Test seeds</strong> are the 500 fixed seeds used to choose between changes, so they run a little optimistic. <strong>Fresh seeds</strong> are 1,000 seeds never used before, fixed in writing before the run; those are the official numbers. Shaded spans are periods when nothing we tried helped.</p>
+      <div class="panel">
+        <div class="legend" aria-hidden="true">
+          <span><i class="l-line"></i>Test seeds (500)</span>
+          <span><i class="l-sq"></i>Fresh seeds (1,000, pre-registered)</span>
+          <span><i class="l-band"></i>Stuck</span>
+        </div>
+        <div id="chart" role="img" aria-label="Step chart of win rate from November 8 to December 14, 2026: 1.2% to 46% by November 23, 51% by December 2 and 47% on fresh seeds, flat until the rebuild, then 63% on December 12 and 67.1% on fresh seeds on December 14."></div>
+        <details>
+          <summary>Show the numbers as a table</summary>
+          <div class="table-scroll"><table class="data" id="chartTable"><thead><tr><th>Date</th><th>Seeds</th><th class="num">Win rate</th><th>What changed</th></tr></thead><tbody></tbody></table></div>
+        </details>
+      </div>
+    </section>
+
+    <section>
+      <h2>The log</h2>
+      <div class="keys">
+        <span><span class="kind k-win">Breakthrough</span> a change that raised wins and held up</span>
+        <span><span class="kind k-stuck">Stuck</span> ideas that didn't move the number</span>
+        <span><span class="kind k-setback">Setback</span> something broke or turned out wrong</span>
+        <span><span class="kind k-call">Decision</span> a change of direction or rules</span>
+      </div>
+
+      <div class="era">
+        <h3>1. The live game: May&ndash;early June 2026</h3>
+        <p>PPO playing the real game through Communication Mod, warm-started by behaviour cloning.</p>
+      </div>
+      <ol class="tl">
+        <li class="step"><span class="when">May 12</span><span class="kind k-step">Start</span>
+          <h4>Behaviour-cloning baseline and parallel PPO</h4>
+          <p>Rollout workers play the live game and a separate trainer updates the policy, with action masking and reward shaping.</p>
+          <p class="src"><a href="experiments/001_bc_baseline.md">001</a> &middot; <a href="experiments/002_parallel_ppo.md">002</a> &middot; <a href="experiments/003_fixed_seed_eval.md">003</a></p></li>
+        <li class="step"><span class="when">May 14&ndash;27</span><span class="kind k-step">Training</span>
+          <h4>2,500 &rarr; 19,400 PPO games</h4>
+          <p>Boss reward shaping, a bigger network and an HP-urgency heal reward. Best result: 38% boss win rate in fights, 20% of runs reaching Act 2.</p>
+          <p class="src"><a href="experiments/004_long_ppo_eval.md">004</a>&ndash;<a href="experiments/008_ppo_19k_hp_urgency.md">008</a></p></li>
+        <li class="stuck"><span class="when">Late May &ndash; Jun 9</span><span class="kind k-stuck">Stuck</span>
+          <h4>Plateau at floor ~14.7, <span class="num-hl">0 wins in ~21,700 games</span></h4>
+          <p>The live game ran at about 90 games an hour, far too slow for RL to learn a full run.</p></li>
+      </ol>
+
+      <div class="era">
+        <h3>2. The simulator: June 2026</h3>
+        <p>Moved to <code>sts_lightspeed</code>, a headless C++ copy of the game, about 190&times; faster.</p>
+      </div>
+      <ol class="tl">
+        <li class="call"><span class="when">Jun 10</span><span class="kind k-call">Decision</span>
+          <h4>Pivot off the live game</h4>
+          <p>~17,000 games an hour on the simulator. The live game stays only as a final check.</p></li>
+        <li class="win"><span class="when">Jun 10&ndash;14</span><span class="kind k-win">Breakthrough</span>
+          <h4>Combat was the wall: first wins ever (3/48)</h4>
+          <p>Thirteen variants, each changing one thing. Playing fights with a 1-ply search took average floor from 14.7 to 26.4.</p>
+          <p class="src"><a href="experiments/009_simulator_variants.md">009</a></p></li>
+        <li class="step"><span class="when">Jun 15 &amp; 17</span><span class="kind k-step">Milestone</span>
+          <h4>mainline_v2 (7/150) and mainline_v3 (9/150, 6%)</h4>
+          <p>Deck hygiene, a card-role scorer and smarter upgrades stacked on search combat.</p>
+          <p class="src"><a href="experiments/010_first_winning_agent.md">010</a> &middot; <a href="experiments/011_tempo_targeted_smithing.md">011</a></p></li>
+        <li class="step"><span class="when">July</span><span class="kind k-step">Infra</span>
+          <h4>Cloud VM retired; everything moves to one laptop</h4>
+          <p>From here on, all training and testing runs on a single laptop with an 8 GB GPU.</p></li>
+      </ol>
+
+      <div class="era">
+        <h3>3. Starting over honestly: Nov 6&ndash;8</h3>
+        <p>An audit of the search code changed what every earlier number meant.</p>
+      </div>
+      <ol class="tl">
+        <li class="setback"><span class="when">Nov 6</span><span class="kind k-setback">Setback</span>
+          <h4>The search had been reading the seed</h4>
+          <p>Its look-ahead replayed the true game seed, so it knew future draws, enemy moves and rewards. We rebuilt it to sample hidden information instead. The honest agent fell to <span class="num-hl">1 win in 150</span>, and the old 9 wins became "clairvoyant" reference numbers.</p>
+          <p class="src"><a href="experiments/014_honest_search.md">014</a></p></li>
+        <li class="win"><span class="when">Nov 6</span><span class="kind k-win">Breakthrough</span>
+          <h4>Native C++ search: 64 sampled worlds per move</h4>
+          <p>Batched rollouts about 37&times; faster per rollout. Honest wins went from 1 to 6 per 150 seeds (7 on the holdout set).</p>
+          <p class="src"><a href="experiments/015_cpp_search.md">015</a></p></li>
+        <li class="stuck"><span class="when">Nov 7&ndash;8</span><span class="kind k-stuck">Stuck</span>
+          <h4>Higher floors, same ~4% wins</h4>
+          <p>Searching card rewards and rest sites raised average floor from 24.6 to 29.3, but wins stayed flat or fell. Learned value and prior shortcuts lost 1&ndash;4 floors. A small local language model tried as a decision-maker did worse than the baseline and was dropped.</p>
+          <p class="src"><a href="experiments/016_phase3_step1_2.md">016</a></p></li>
+        <li class="call"><span class="when">Nov 8</span><span class="kind k-call">Decision</span>
+          <h4>Stop chasing floor; measure wins on 500 seeds; learn the out-of-combat choices</h4>
+          <p>Floor was the wrong target, and 150 seeds couldn't detect a real 3-point gain. Every change is now judged on wins over 500 test seeds (1.2% for search alone).</p>
+          <p class="src"><a href="2026-11-08-deep-dive.md">Deep dive</a></p></li>
+      </ol>
+
+      <div class="era">
+        <h3>4. The RL climb: Nov 8&ndash;23</h3>
+        <p>A small network that scores every visible option (cards, map, rest, shop, events), trained by PPO on whether the run is won.</p>
+      </div>
+      <ol class="tl">
+        <li class="win"><span class="when">Nov 8, 11:40 PM &ndash; Nov 9</span><span class="kind k-win">Breakthrough</span>
+          <h4>First RL policy: 1.2% &rarr; 5.6%, then 10.2%</h4>
+          <p>Letting the scorer see the map and paying a bonus for each act boss beaten doubled the first policy's wins.</p>
+          <p class="src"><a href="experiments/017_rl_out_of_combat.md">017</a> &middot; <a href="experiments/018_rl_round3.md">018</a></p></li>
+        <li class="win"><span class="when">Nov 10&ndash;14</span><span class="kind k-win">Breakthrough</span>
+          <h4>16% &rarr; 25% &rarr; 36% in five days</h4>
+          <p>Longer training, then a learned critic (round 5, 24.6%), then more rounds. The fastest stretch of the project.</p></li>
+        <li class="win"><span class="when">Nov 15</span><span class="kind k-win">Breakthrough</span>
+          <h4>Price potions in combat search: 38%</h4>
+          <p>Search had treated potions as free and wasted them. Charging 10 HP per potion used: 38.3% on 1,000 seeds (p = 0.044).</p></li>
+        <li class="stuck"><span class="when">Nov 16&ndash;20</span><span class="kind k-stuck">Stuck</span>
+          <h4>Around 40%</h4>
+          <p>Deck-policy rounds 6&ndash;10, ensembles and potion-saving rules all tied.</p></li>
+        <li class="call"><span class="when">Nov 19</span><span class="kind k-call">Decision</span>
+          <h4>Real RL first; human run data only as a last resort</h4>
+          <p>The agent learns from its own play and search, not by copying people.</p></li>
+        <li class="win"><span class="when">Nov 21&ndash;23</span><span class="kind k-win">Breakthrough</span>
+          <h4>Combat net trained on the search's own choices: 43%, then 46.6%</h4>
+          <p>A combat network that imitates honest search guides the search and plays out its look-aheads (42.5% on 1,000 seeds, p = 0.023). Retraining the deck policy under the new combat gave 46.6% (p = 0.027).</p></li>
+
+      </ol>
+
+      <div class="era">
+        <h3>5. The ~50% wall: Nov 23 &ndash; Dec 9</h3>
+        <p>Seventeen days of small ideas and careful tests. The confirmed win rate went from 46.6% to 47.1%.</p>
+      </div>
+      <ol class="tl">
+        <li class="stuck"><span class="when">Nov 25&ndash;26</span><span class="kind k-stuck">Stuck</span>
+          <h4>Five new combat learners all tie the first</h4>
+          <p>Imitating the search had hit its ceiling; gains now had to come from the search itself.</p></li>
+        <li class="call"><span class="when">Nov 30</span><span class="kind k-call">Decision</span>
+          <h4>New rule: stack small wins, confirm weekly</h4>
+          <p>Cheap changes go in after a paired test shows no harm. Big changes need a pre-registered fresh-seed test at p &lt; 0.05. Every Monday, 1,000 fresh seeds compare the current stack with the last confirmed agent. A long-horizon boss-fight discount (&gamma; = 0.99) went in under this rule.</p>
+          <p class="src"><a href="experiments/ADOPTION_RULE.md">Adoption rule</a></p></li>
+        <li class="win"><span class="when">Dec 1</span><span class="kind k-win">Milestone</span>
+          <h4>First unbiased number: 47.1% on 1,000 never-used seeds</h4>
+          <p>Two-step look-ahead scored higher (49.5%) but not significantly (p = 0.16), so it wasn't adopted.</p></li>
+        <li class="stuck"><span class="when">Dec 1&ndash;4</span><span class="kind k-stuck">Stuck</span>
+          <h4>Honest tree search for bosses failed four gates</h4>
+          <p>It kept burning potions. The cause was uneven visits at the root picking lucky moves (a winner's curse). Once fixed, it won more boss fights but fewer full runs (244 vs 257 of 500): it spent HP and potions later fights needed.</p>
+          <p class="src"><a href="experiments/mcts_debug_2026-12-02.md">MCTS debug</a></p></li>
+        <li class="win"><span class="when">Dec 2, 4:46 PM</span><span class="kind k-win">Milestone</span>
+          <h4>Round 15 deck policy: 51.4%, the first time past 50%</h4>
+          <p>257/500 test seeds. Rounds 16 and 17 scored 257 and 253: deck PPO had saturated.</p></li>
+        <li class="call"><span class="when">Dec 5</span><span class="kind k-call">Decision</span>
+          <h4>A better test for combat changes</h4>
+          <p>Three changes had passed a boss-fight-only test but lost on full runs. A new test plays each run normally up to the Act 2 boss, then switches setting and scores whole runs. It matched full-run results 3 of 3 times; the old test was wrong 3 of 3.</p>
+          <p class="src"><a href="experiments/loss_breakdown_2026-12-06.md">Loss breakdown</a></p></li>
+        <li class="stuck"><span class="when">Dec 6&ndash;9</span><span class="kind k-stuck">Stuck</span>
+          <h4>Three more ideas miss</h4>
+          <p>Noise-aware search (a wash over two tests), an RL-trained boss prior (58 vs 62), and act-level deck RL (significantly worse, 227 vs 257). Bosses caused 60% of losses.</p>
+          <p class="src"><a href="experiments/next_directions_2026-12-06.md">Plan</a> &middot; <a href="experiments/act_paired_rl_2026-12-08.md">Act-level RL</a></p></li>
+        <li class="step"><span class="when">Dec 8</span><span class="kind k-step">Weekly check</span>
+          <h4>Confirmed at 47.1% on fresh seeds</h4>
+          <p>The stack beat the last confirmed agent, 471 to 439 of 1,000.</p></li>
+      </ol>
+
+      <div class="era">
+        <h3>6. Rebuild for scale: Dec 9&ndash;14</h3>
+        <p>Stop tweaking; change how fast the agent can learn.</p>
+      </div>
+      <ol class="tl">
+        <li class="call"><span class="when">Dec 9, 11:34 PM</span><span class="kind k-call">Decision</span>
+          <h4>Compare with modern RL, then rebuild</h4>
+          <p>Public agents reporting 90%+ at the hardest setting (for example <a href="https://sts-apotheosis.github.io/report-001.html">Apotheosis</a> and <a href="https://8e9f.github.io/amber_eye/">Amber Eye</a>) use one network trained on many millions of decisions. We had ~280k runs, three separate networks, and spent ~490 CPU-seconds of search on every run. The plan: a fast vectorized simulator, one transformer for every decision, self-play at scale, then search on top.</p>
+          <p class="src"><a href="experiments/rl_gap_facts_2026-12-10.md">Gap facts</a> &middot; <a href="experiments/rl_scaleup_plan_2026-12-10.md">Scale-up plan</a></p></li>
+        <li class="win"><span class="when">Dec 10, early</span><span class="kind k-win">Built</span>
+          <h4>Vectorized simulator: ~15,000 decisions a second on the laptop GPU</h4>
+          <p>Hundreds of games run in lockstep with a 5.6M-parameter transformer. Each game is described as honest tokens: the draw pile is an unordered set, so the agent can't learn the draw order. Matched the old stack on 6,089 of 6,089 steps.</p></li>
+        <li class="setback"><span class="when">Dec 10, 4 PM</span><span class="kind k-setback">Setback</span>
+          <h4>From-scratch PPO stalled at 0 wins</h4>
+          <p>Warm-starting by imitating our own search games (no human data) gave a net that wins <span class="num-hl">14.8% with no search at all</span>. The old combat net alone won 3%.</p></li>
+        <li class="setback"><span class="when">Dec 10, 10 PM</span><span class="kind k-setback">Setback</span>
+          <h4>PPO forgot everything: 74 &rarr; 0 wins</h4>
+          <p>A badly calibrated value head pushed the shared network off course. The fix was a lower learning rate, 30 critic-only warm-up steps, and a pull back toward the warm-start policy. Relaunched at 10:25 PM.</p></li>
+        <li class="win"><span class="when">Dec 11, 8 AM</span><span class="kind k-win">Breakthrough</span>
+          <h4>Self-play works: 14.8% &rarr; 25% with no search</h4>
+          <p>Checkpoints are now kept every 100 iterations, after one overwrite lost an early peak.</p></li>
+        <li class="win"><span class="when">Dec 11, 10 PM</span><span class="kind k-win">Breakthrough</span>
+          <h4>Search on top of the new net: 52%</h4>
+          <p>Top 4 moves &times; 8 sampled worlds, each played out to the end of the fight by the net, with potions priced in. 104/200 practice seeds, at ~28 s a game on the GPU instead of ~490 CPU-seconds.</p></li>
+        <li class="win"><span class="when">Dec 12, 6:39 AM</span><span class="kind k-win">Breakthrough</span>
+          <h4>63.0% on the test seeds, vs 51.4%</h4>
+          <p>315 vs 257 of 500 (p = 0.00003). The wall was broken, pending a fresh-seed confirmation.</p></li>
+        <li class="setback"><span class="when">Dec 12, ~6 PM</span><span class="kind k-setback">Setback</span>
+          <h4>Laptop restarted mid-test</h4>
+          <p>One side lost 352 unsaved games. Results are now saved every 32 games, and that side re-ran from the start on the same seeds.</p></li>
+        <li class="win"><span class="when">Dec 13, 1:26 AM</span><span class="kind k-win">Confirmed</span>
+          <h4>63.4% on 1,000 fresh seeds, vs 48.8% for the old agent</h4>
+          <p>634 vs 488, p = 2.6 &times; 10<sup>&minus;13</sup>. The rebuilt agent became the confirmed mainline.</p>
+          <p class="src"><a href="experiments/ADOPTION_RULE.md">Result log</a></p></li>
+        <li class="step"><span class="when">Dec 13, 4 PM</span><span class="kind k-step">Progress</span>
+          <h4>The net alone passes its plateau: 41% with no search</h4>
+          <p>Up from a 31&ndash;35% plateau. Practice evaluations moved to the CPU so they stop fighting training for the GPU.</p></li>
+        <li class="win"><span class="when">Dec 14, 10:27 PM</span><span class="kind k-win">Confirmed</span>
+          <h4>Weekly check: 67.1% on 1,000 fresh seeds</h4>
+          <p>The newest training checkpoint with the same search beat last week's agent, 671 to 603 (p = 0.00006), and is now the confirmed agent. On practice seeds, the net alone, without search, has reached 47%.</p></li>
+        <li class="call"><span class="when">Next</span><span class="kind k-call">Plan</span>
+          <h4>Search as teacher during training</h4>
+          <p>Use the honest search as a teacher on a share of fight moves during self-play (expert iteration), then a larger network. After Ironclad A0: ascensions, other characters, and the Heart.</p></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>What the stuck weeks taught</h2>
+      <div class="lessons">
+        <div class="panel"><h3>Measure the thing you want</h3><p>Average floor rose for weeks while wins stayed flat. Wins on 500+ seeds, and fresh seeds for the final word, kept us honest.</p></div>
+        <div class="panel"><h3>Fight-only tests lie</h3><p>Three combat changes won boss fights but lost whole runs because they spent HP and potions the next fight needed. Test on whole runs.</p></div>
+        <div class="panel"><h3>Tweaks saturate; scale doesn't (yet)</h3><p>Seventeen days of careful small ideas moved the confirmed rate half a point. Making learning ~100&times; cheaper moved the win rate by 16 points in four days.</p></div>
+        <div class="panel"><h3>Save often, pre-register always</h3><p>A restart, an overwritten checkpoint and a collision on the GPU each cost hours. Incremental saves and written-down test plans made every result survive them.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    AscensionAI is a public portfolio project by Justin Chan. All numbers are from the project's own logs; full reports are in <a href="experiments/">Experiments</a>.
+  </footer>
+
+  <div class="tip" id="tip" role="status" aria-live="polite"></div>
+  <script>
+    const POINTS = [
+      { d: "2026-11-08T12:17", v: 1.2,  s: "test", note: "Honest search alone, no learned policy" },
+      { d: "2026-11-08T23:40", v: 5.6,  s: "test", note: "First RL out-of-combat policy" },
+      { d: "2026-11-09", v: 10.2, s: "test", note: "RL policy sees the map and gets a boss-kill bonus (round 3)" },
+      { d: "2026-11-10", v: 16.2, s: "test", note: "Longer RL training (round 3d)" },
+      { d: "2026-11-12", v: 24.6, s: "test", note: "Learned critic (round 5)" },
+      { d: "2026-11-13", v: 30.4, s: "test", note: "Round 5b" },
+      { d: "2026-11-14", v: 36.2, s: "test", note: "Round 5d" },
+      { d: "2026-11-15", v: 38.4, s: "test", note: "Potions priced in combat search" },
+      { d: "2026-11-21", v: 43.2, s: "test", note: "Combat net as search guide and play-out policy" },
+      { d: "2026-11-23", v: 46.4, s: "test", note: "Deck policy round 11 under the new combat" },
+      { d: "2026-12-02T16:46", v: 51.4, s: "test", note: "Deck policy round 15: first time past 50%" },
+      { d: "2026-12-12T06:39", v: 63.0, s: "test", note: "Rebuilt agent: one transformer + honest search" },
+      { d: "2026-12-01", v: 47.1, s: "fresh", note: "First pre-registered fresh-seed test" },
+      { d: "2026-12-08", v: 47.1, s: "fresh", note: "Weekly check confirms the stack (471 vs 439)" },
+      { d: "2026-12-13T01:26", v: 63.4, s: "fresh", note: "Rebuilt agent confirmed (634 vs 488)" },
+      { d: "2026-12-14T22:27", v: 67.1, s: "fresh", note: "Weekly check: newest checkpoint (671 vs 603)" }
+    ];
+    const BANDS = [
+      { a: "2026-11-16", b: "2026-11-20", label: "stuck ~40%" },
+      { a: "2026-11-24", b: "2026-12-09", label: "the ~50% wall" }
+    ];
+    const MARK = { d: "2026-12-09", label: "rebuild" };
+    const DAY = 864e5;
+    const t = s => Date.parse((s.includes("T") ? s : s + "T12:00") + ":00-08:00");
+    const fmtDate = s => new Date(t(s)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Los_Angeles" }) + (s.includes("T") ? ", " + new Date(t(s)).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" }) : "");
+    const C = { blue: "#1d5f99", green: "#247a3d", ink: "#17202a", muted: "#5d6875", grid: "#e9edf2", band: "#f1ece1", line: "#d8dee7", surface: "#ffffff" };
+
+    // Table view
+    document.querySelector("#chartTable tbody").innerHTML = POINTS.slice().sort((p, q) => t(p.d) - t(q.d) || (p.s > q.s ? 1 : -1)).map(p =>
+      `<tr><td>${fmtDate(p.d)}</td><td>${p.s === "test" ? "Test (500)" : "Fresh (1,000)"}</td><td class="num">${p.v.toFixed(1)}%</td><td>${p.note}</td></tr>`).join("");
+
+    const el = document.getElementById("chart");
+    const tip = document.getElementById("tip");
+    function draw() {
+      const W = Math.max(300, el.clientWidth);
+      const narrow = W < 560;
+      const H = narrow ? 260 : 340;
+      const m = { l: 40, r: narrow ? 14 : 24, t: 22, b: 30 };
+      const x0 = t("2026-11-06"), x1 = t("2026-12-16");
+      const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+      const Y = v => m.t + (1 - v / 70) * (H - m.t - m.b);
+      let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">`;
+      for (const b of BANDS) {
+        s += `<rect x="${X(t(b.a))}" y="${m.t}" width="${X(t(b.b)) - X(t(b.a))}" height="${H - m.t - m.b}" fill="${C.band}"/>`;
+        s += `<text x="${(X(t(b.a)) + X(t(b.b))) / 2}" y="${m.t + 13}" font-size="11" fill="${C.muted}" text-anchor="middle">${b.label}</text>`;
+      }
+      for (let v = 0; v <= 70; v += 10) {
+        s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v ? C.grid : C.line}" stroke-width="1"/>`;
+        if (!narrow || v % 20 === 0) s += `<text x="${m.l - 6}" y="${Y(v) + 4}" font-size="11" fill="${C.muted}" text-anchor="end">${v}%</text>`;
+      }
+      const ticks = narrow ? ["2026-11-08", "2026-11-22", "2026-12-06"] : ["2026-11-08", "2026-11-15", "2026-11-22", "2026-11-29", "2026-12-06", "2026-12-13"];
+      for (const d of ticks) s += `<text x="${X(t(d))}" y="${H - m.b + 18}" font-size="11" fill="${C.muted}" text-anchor="middle">${fmtDate(d)}</text>`;
+      s += `<line x1="${X(t(MARK.d))}" x2="${X(t(MARK.d))}" y1="${m.t}" y2="${H - m.b}" stroke="${C.muted}" stroke-width="1" stroke-dasharray="3 3"/>`;
+      s += `<text x="${X(t(MARK.d)) + 4}" y="${Y(8)}" font-size="11" fill="${C.muted}">${MARK.label}</text>`;
+      const test = POINTS.filter(p => p.s === "test").sort((p, q) => t(p.d) - t(q.d));
+      const fresh = POINTS.filter(p => p.s === "fresh").sort((p, q) => t(p.d) - t(q.d));
+      // Step line: the adopted agent's score holds until the next change replaces it.
+      const stepPts = test.flatMap((p, i) => i ? [X(t(p.d)) + "," + Y(test[i - 1].v), X(t(p.d)) + "," + Y(p.v)] : [X(t(p.d)) + "," + Y(p.v)]);
+      s += `<polyline fill="none" stroke="${C.blue}" stroke-width="2" stroke-linejoin="round" points="${stepPts.join(" ")}"/>`;
+      test.forEach((p, i) => s += `<circle cx="${X(t(p.d))}" cy="${Y(p.v)}" r="4" fill="${C.blue}" stroke="${C.surface}" stroke-width="2"/>`);
+      fresh.forEach(p => s += `<rect x="${X(t(p.d)) - 5}" y="${Y(p.v) - 5}" width="10" height="10" rx="1.5" fill="${C.green}" stroke="${C.surface}" stroke-width="2"/>`);
+      const last = fresh[fresh.length - 1];
+      s += `<text x="${X(t(last.d)) - 8}" y="${Y(last.v) - 10}" font-size="12" font-weight="700" fill="${C.ink}" text-anchor="end">67.1%</text>`;
+      const p50 = test.find(p => p.d.startsWith("2026-12-02"));
+      if (!narrow) s += `<text x="${X(t(p50.d))}" y="${Y(p50.v) - 12}" font-size="11" fill="${C.ink}" text-anchor="middle">51.4%</text>`;
+      // hit targets
+      POINTS.forEach((p, i) => s += `<circle data-i="${i}" cx="${X(t(p.d))}" cy="${Y(p.v)}" r="13" fill="transparent" style="cursor:pointer"/>`);
+      s += `</svg>`;
+      el.innerHTML = s;
+      el.querySelectorAll("circle[data-i]").forEach(c => {
+        const show = () => {
+          const p = POINTS[+c.dataset.i];
+          tip.innerHTML = `<b>${p.v.toFixed(1)}%</b><span class="d">${fmtDate(p.d)} &middot; ${p.s === "test" ? "test seeds (500)" : "fresh seeds (1,000)"}</span><br>${p.note}`;
+          const r = el.getBoundingClientRect(), cr = c.getBoundingClientRect();
+          tip.style.opacity = 1;
+          const tw = tip.offsetWidth;
+          let left = cr.left + cr.width / 2 + window.scrollX - tw / 2;
+          left = Math.max(window.scrollX + 8, Math.min(left, window.scrollX + document.documentElement.clientWidth - tw - 8));
+          tip.style.left = left + "px";
+          tip.style.top = (cr.top + window.scrollY - tip.offsetHeight - 6) + "px";
+        };
+        c.addEventListener("mouseenter", show);
+        c.addEventListener("click", show);
+        c.addEventListener("mouseleave", () => tip.style.opacity = 0);
+      });
+    }
+    draw();
+    let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 120); });
+  </script>
+</body>
+</html>
