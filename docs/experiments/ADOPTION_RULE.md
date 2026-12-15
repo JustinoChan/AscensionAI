@@ -90,3 +90,8 @@ The same configuration scores 51.2% on eval500 + eval500b. Those sets were used 
 - B, P2: one P1 entity-transformer net (p1d iteration 3300, frozen) for every decision + honest K=8/M=4 search with net play-outs, potions priced at 10: **634/1000 (63.4%)**.
 - Exact McNemar **p=2.61792e-13**. Status: **adopted, confirmed** (MAINLINE_KIND=p2).
 - Note: the laptop restarted mid-test; A resumed its missing seeds and B re-ran from seed 0 (see the PREREG resume note).
+
+**Weekly check, 2026-12-14** (P2 era; pre-registered: `sim_logs/PREREG_weekly_2026-12-14.txt`). 1000 fresh seeds, paired, both arms honest K=8/M=4 search:
+- A, last confirmed (P2 net p1d iteration 3300): **603/1000**.
+- B, next stack (nets/p2/weekly_20261214_net_ckpt_it9100.pt): **671/1000**.
+- Exact McNemar p=5.76301e-05. B >= A: **confirmed**; MAINLINE_P2_NET = nets/p2/weekly_20261214_net_ckpt_it9100.pt.
