@@ -1,0 +1,5 @@
+WEEKLY CHECK 2026-12-14 (P2 era; pre-registered 2026-12-14 08:23:23 PST, before any run)
+seeds: seed_i = 723375 + i*1000117, i=0..999 (checked unused: results.db and all nets/p2 per-seed files; all < 2e9)
+A (last confirmed, MAINLINE_CONFIRMED.env): P2 net nets/p2/eval500_net_ckpt_it3300.pt (sha256 b589c98de9eae5f4) + p2_search.py --K 8 --M 4 --pv 10 --c 5 --G 32
+B (next stack): P2 net nets/p2/weekly_20261214_net_ckpt_it9100.pt (= nets/p1d/ckpt_it9100.pt, latest p1d checkpoint at registration; sha256 5455a5b17666a6f2) + p2_search.py --K 8 --M 4 --pv 10 --c 5 --G 32
+test: exact two-sided McNemar on these 1000 seeds only. B >= A in wins -> B becomes the confirmed mainline; B < A -> A stays.
