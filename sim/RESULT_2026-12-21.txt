@@ -1,0 +1,8 @@
+A = sim_logs/weekly/W20261221_A.jsonl
+B = sim_logs/weekly/W20261221_B.jsonl
+paired seeds: 1000 (A has 1000, B has 1000)
+wins   A 676 (67.6%)   B 920 (92.0%)
+win flips: A-only 31, B-only 275 -> exact McNemar p = 4.97e-50
+avg floor A 47.51  B 50.16
+VERDICT_STATS wa=676 wb=920 p=4.9733e-50 n=1000
+DECISION: B >= A: **confirmed**; MAINLINE_P2_NET = nets/p2/weekly_20261221_net_p1e3_ckpt_it62200.pt
