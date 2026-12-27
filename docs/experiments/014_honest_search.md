@@ -10,7 +10,7 @@
 
 Every search in the project rebuilt its rollouts by **replaying the true seed** (`eval_fullrun_search._rollout_q` / `_restore`, `eval_fullrun_analytics_v2._rollout_run`). A rollout started from the true seed knows things a player can't: the real draw order, the enemies' upcoming move rolls, every future card reward, which encounter each `?`/monster node holds, and the act's elite/boss queue. So mainline_v3's 9/150 and the draft teacher's 44/150 measure search *with clairvoyance*, not play.
 
-Decision (Justin): **search may SAMPLE hidden information, never read it.**
+Decision (JustinoChan): **search may SAMPLE hidden information, never read it.**
 
 ## Method
 

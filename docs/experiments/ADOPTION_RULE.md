@@ -1,6 +1,6 @@
 # Adoption rule: stack small wins, confirm weekly
 
-Justin decided this on 2026-11-30, replacing the earlier rule that every change needed a 1000-seed paired p<0.05.
+JustinoChan decided this on 2026-11-30, replacing the earlier rule that every change needed a 1000-seed paired p<0.05.
 
 ## Cheap changes
 

@@ -39,9 +39,9 @@ These two show that 90%+ is reachable on our exact game **honestly and on deskto
 - **Order of work:**
   1. Facts and throughput benchmark (`rl_gap_facts_2026-12-10.md`).
   2. **Bridging step:** a run-win value W and a W-based fight-end score (Apotheosis eq. 6) in the current search, under a flag. Gates: continuation gate, then eval500.
-  3. Build P0, the fast parallel trainer. Long P1 training waits for Justin's go-ahead.
+  3. Build P0, the fast parallel trainer. Long P1 training waits for JustinoChan's go-ahead.
 
-## Milestones (Justin approved "Rebuild for scale", 2026-12-10)
+## Milestones (JustinoChan approved "Rebuild for scale", 2026-12-10)
 
 | # | milestone | done when | target |
 |---|---|---|---|

@@ -2,7 +2,7 @@
 
 **Version:** 0.8.1
 **Document Date:** 2026-06-04
-**Author:** Justin Chan
+**Author:** JustinoChan
 **Repository:** https://github.com/JustinoChan/AscensionAI
 
 ---

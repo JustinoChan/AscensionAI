@@ -78,7 +78,7 @@
 
 **Idea:** BC the deck and route policy on winning Ironclad A0 runs from the public 77M-run dump, then fine-tune with idea 1. This is the largest likely gain for deck building.
 
-**Cost:** about 3 days (download, parse, ID mapping, BC, PPO). It needs Justin's OK; parked per his preference for real RL.
+**Cost:** about 3 days (download, parse, ID mapping, BC, PPO). It needs JustinoChan's OK; parked per his preference for real RL.
 
 **Gate:** eval500.
 
