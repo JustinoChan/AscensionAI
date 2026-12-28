@@ -187,7 +187,7 @@
     <div class="toolbar">
       <label class="upload" for="csvInput">Load CSV files</label>
       <input id="csvInput" type="file" accept=".csv" multiple>
-      <span id="status" class="note">Confirmed agent (Dec 14, 2026) = <strong>one transformer for every decision + honest search</strong> (top 4 moves &times; 8 sampled worlds, net play-outs) &mdash; <strong>67.1% wins on 1,000 fresh pre-registered seeds</strong>, Ironclad A0. Dated history on the <a href="../timeline.html">timeline</a>. The Honest Sim Runs table lists the 150-seed runs from November; the mainline stage panel below is the clairvoyant (seed-peeking) history. The charts and the Fixed-Seed / Run-Metadata tables below are the <strong>historical live-game PPO era</strong> (585-d &rarr; 717-d models, May&ndash;June, plateaued at ~14.7 floor / 0 wins) kept for the record. Load <code>training_stats.csv</code>, <code>bc_train_stats.csv</code>, and <code>eval_stats.csv</code> to chart local live-game runs.</span>
+      <span id="status" class="note">Confirmed agent (Dec 21, 2026) = <strong>one transformer for every decision + honest search</strong> (top 4 moves &times; 8 sampled worlds, net play-outs) &mdash; <strong>92.0% wins on 1,000 fresh pre-registered seeds</strong>, Ironclad A0. Dated history on the <a href="../timeline.html">timeline</a>. The Honest Sim Runs table lists the 150-seed runs from November; the mainline stage panel below is the clairvoyant (seed-peeking) history. The charts and the Fixed-Seed / Run-Metadata tables below are the <strong>historical live-game PPO era</strong> (585-d &rarr; 717-d models, May&ndash;June, plateaued at ~14.7 floor / 0 wins) kept for the record. Load <code>training_stats.csv</code>, <code>bc_train_stats.csv</code>, and <code>eval_stats.csv</code> to chart local live-game runs.</span>
     </div>
 
     <section class="grid" id="cards"></section>
@@ -628,12 +628,12 @@
       agent: "Transformer + honest search",
       era: "self-play PPO &middot; vectorized sim",
       evalSeeds: 1000,
-      wins: 671,
-      winPct: 67.1,
-      prevPct: 60.3,
+      wins: 920,
+      winPct: 92.0,
+      prevPct: 67.6,
       wallPct: 47.1,
       combat: "top-4 &times; 8 sampled worlds",
-      updated: "2026-12-14"
+      updated: "2026-12-21"
     };
 
     let state = structuredClone(snapshot);

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AscensionAI timeline</title>
-  <meta name="description" content="Dated log of how AscensionAI went from 0 wins to 67% on Ironclad A0: breakthroughs, setbacks, and the weeks it was stuck.">
+  <meta name="description" content="Dated log of how AscensionAI went from 0 wins to 92% on Ironclad A0: breakthroughs, setbacks, and the weeks it was stuck.">
   <style>
     :root {
       --ink: #17202a;
@@ -121,13 +121,13 @@
 
   <div class="intro">
     <div class="intro-inner">
-      <h1>From 0 wins to 67%: the AscensionAI timeline</h1>
+      <h1>From 0 wins to 92%: the AscensionAI timeline</h1>
       <p>Every dated step on the way to an Ironclad agent that beats Slay the Spire (Ascension 0, win = Act 3 boss), including the weeks it was stuck. Win rates are for <strong>honest</strong> play: the agent's search samples what a player can't see instead of reading the game's seed. Times are Pacific.</p>
       <div class="stats">
-        <div class="stat"><span>Win rate, 1,000 fresh seeds</span><strong>67.1%</strong></div>
+        <div class="stat"><span>Win rate, 1,000 fresh seeds</span><strong>92.0%</strong></div>
         <div class="stat"><span>Honest baseline, Nov 6</span><strong>~1%</strong></div>
         <div class="stat"><span>Stuck near 50%</span><strong>Nov 23&ndash;Dec 9</strong></div>
-        <div class="stat"><span>Last updated</span><strong>Dec 14, 2026</strong></div>
+        <div class="stat"><span>Last updated</span><strong>Dec 21, 2026</strong></div>
       </div>
     </div>
   </div>
@@ -142,7 +142,7 @@
           <span><i class="l-sq"></i>Fresh seeds (1,000, pre-registered)</span>
           <span><i class="l-band"></i>Stuck</span>
         </div>
-        <div id="chart" role="img" aria-label="Step chart of win rate from November 8 to December 14, 2026: 1.2% to 46% by November 23, 51% by December 2 and 47% on fresh seeds, flat until the rebuild, then 63% on December 12 and 67.1% on fresh seeds on December 14."></div>
+        <div id="chart" role="img" aria-label="Step chart of win rate from November 8 to December 21, 2026: 1.2% to 46% by November 23, 51% by December 2 and 47% on fresh seeds, flat until the rebuild, then 63% on December 12, and on fresh seeds 67.1% on December 14 and 92.0% on December 21."></div>
         <details>
           <summary>Show the numbers as a table</summary>
           <div class="table-scroll"><table class="data" id="chartTable"><thead><tr><th>Date</th><th>Seeds</th><th class="num">Win rate</th><th>What changed</th></tr></thead><tbody></tbody></table></div>
@@ -322,7 +322,11 @@
           <p>Up from a 31&ndash;35% plateau. Practice evaluations moved to the CPU so they stop fighting training for the GPU.</p></li>
         <li class="win"><span class="when">Dec 14, 10:27 PM</span><span class="kind k-win">Confirmed</span>
           <h4>Weekly check: 67.1% on 1,000 fresh seeds</h4>
-          <p>The newest training checkpoint with the same search beat last week's agent, 671 to 603 (p = 0.00006), and is now the confirmed agent. On practice seeds, the net alone, without search, has reached 47%.</p></li>
+          <p>The newest training checkpoint with the same search beat last week's agent, 671 to 603 (p = 0.00006), and became the confirmed agent. On practice seeds, the net alone, without search, has reached 47%.</p></li>
+        <li class="win"><span class="when">Dec 21, 7:09 PM</span><span class="kind k-win">Confirmed</span>
+          <h4>Weekly check: 92.0% on 1,000 fresh seeds</h4>
+          <p>A newer training checkpoint with the same search beat the Dec 14 agent, 920 to 676 (p = 5.0&times;10<sup>&minus;50</sup>), and is now the confirmed agent.</p>
+          <p class="src"><a href="experiments/ADOPTION_RULE.md">Result log</a></p></li>
         <li class="call"><span class="when">Next</span><span class="kind k-call">Plan</span>
           <h4>Search as teacher during training</h4>
           <p>Use the honest search as a teacher on a share of fight moves during self-play (expert iteration), then a larger network. After Ironclad A0: ascensions, other characters, and the Heart.</p></li>
@@ -362,7 +366,8 @@
       { d: "2026-12-01", v: 47.1, s: "fresh", note: "First pre-registered fresh-seed test" },
       { d: "2026-12-08", v: 47.1, s: "fresh", note: "Weekly check confirms the stack (471 vs 439)" },
       { d: "2026-12-13T01:26", v: 63.4, s: "fresh", note: "Rebuilt agent confirmed (634 vs 488)" },
-      { d: "2026-12-14T22:27", v: 67.1, s: "fresh", note: "Weekly check: newest checkpoint (671 vs 603)" }
+      { d: "2026-12-14T22:27", v: 67.1, s: "fresh", note: "Weekly check: newest checkpoint (671 vs 603)" },
+      { d: "2026-12-21T19:09", v: 92.0, s: "fresh", note: "Weekly check: newest checkpoint (920 vs 676)" }
     ];
     const BANDS = [
       { a: "2026-11-16", b: "2026-11-20", label: "stuck ~40%" },
@@ -385,19 +390,19 @@
       const narrow = W < 560;
       const H = narrow ? 260 : 340;
       const m = { l: 40, r: narrow ? 14 : 24, t: 22, b: 30 };
-      const x0 = t("2026-11-06"), x1 = t("2026-12-16");
+      const x0 = t("2026-11-06"), x1 = t("2026-12-23");
       const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
-      const Y = v => m.t + (1 - v / 70) * (H - m.t - m.b);
+      const Y = v => m.t + (1 - v / 100) * (H - m.t - m.b);
       let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">`;
       for (const b of BANDS) {
         s += `<rect x="${X(t(b.a))}" y="${m.t}" width="${X(t(b.b)) - X(t(b.a))}" height="${H - m.t - m.b}" fill="${C.band}"/>`;
         s += `<text x="${(X(t(b.a)) + X(t(b.b))) / 2}" y="${m.t + 13}" font-size="11" fill="${C.muted}" text-anchor="middle">${b.label}</text>`;
       }
-      for (let v = 0; v <= 70; v += 10) {
+      for (let v = 0; v <= 100; v += 10) {
         s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v ? C.grid : C.line}" stroke-width="1"/>`;
         if (!narrow || v % 20 === 0) s += `<text x="${m.l - 6}" y="${Y(v) + 4}" font-size="11" fill="${C.muted}" text-anchor="end">${v}%</text>`;
       }
-      const ticks = narrow ? ["2026-11-08", "2026-11-22", "2026-12-06"] : ["2026-11-08", "2026-11-15", "2026-11-22", "2026-11-29", "2026-12-06", "2026-12-13"];
+      const ticks = narrow ? ["2026-11-08", "2026-11-22", "2026-12-06", "2026-12-20"] : ["2026-11-08", "2026-11-15", "2026-11-22", "2026-11-29", "2026-12-06", "2026-12-13", "2026-12-20"];
       for (const d of ticks) s += `<text x="${X(t(d))}" y="${H - m.b + 18}" font-size="11" fill="${C.muted}" text-anchor="middle">${fmtDate(d)}</text>`;
       s += `<line x1="${X(t(MARK.d))}" x2="${X(t(MARK.d))}" y1="${m.t}" y2="${H - m.b}" stroke="${C.muted}" stroke-width="1" stroke-dasharray="3 3"/>`;
       s += `<text x="${X(t(MARK.d)) + 4}" y="${Y(8)}" font-size="11" fill="${C.muted}">${MARK.label}</text>`;
@@ -409,7 +414,7 @@
       test.forEach((p, i) => s += `<circle cx="${X(t(p.d))}" cy="${Y(p.v)}" r="4" fill="${C.blue}" stroke="${C.surface}" stroke-width="2"/>`);
       fresh.forEach(p => s += `<rect x="${X(t(p.d)) - 5}" y="${Y(p.v) - 5}" width="10" height="10" rx="1.5" fill="${C.green}" stroke="${C.surface}" stroke-width="2"/>`);
       const last = fresh[fresh.length - 1];
-      s += `<text x="${X(t(last.d)) - 8}" y="${Y(last.v) - 10}" font-size="12" font-weight="700" fill="${C.ink}" text-anchor="end">67.1%</text>`;
+      s += `<text x="${X(t(last.d)) - 8}" y="${Y(last.v) - 10}" font-size="12" font-weight="700" fill="${C.ink}" text-anchor="end">92.0%</text>`;
       const p50 = test.find(p => p.d.startsWith("2026-12-02"));
       if (!narrow) s += `<text x="${X(t(p50.d))}" y="${Y(p50.v) - 12}" font-size="11" fill="${C.ink}" text-anchor="middle">51.4%</text>`;
       // hit targets
