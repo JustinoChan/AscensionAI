@@ -261,7 +261,7 @@
   <section class="hero">
     <div class="hero-content">
       <h1>Reinforcement learning for Slay the Spire</h1>
-      <p>AscensionAI is a from-scratch RL and search agent for Ironclad on a headless C++ simulator. It plays <strong>honestly</strong>: its search samples what a player can't see instead of reading the seed. One transformer trained by self-play, with search on top, now wins <strong>67.1% of runs on 1,000 fresh seeds</strong> (Ascension 0), up from about 1% on November 6.</p>
+      <p>AscensionAI is a from-scratch RL and search agent for Ironclad on a headless C++ simulator. It plays <strong>honestly</strong>: its search samples what a player can't see instead of reading the seed. One transformer trained by self-play, with search on top, now wins <strong>92.0% of runs on 1,000 fresh seeds</strong> (Ascension 0), up from about 1% on November 6.</p>
       <div class="hero-actions">
         <a class="button primary" href="timeline.html">See the Timeline</a>
         <a class="button" href="dashboard/">Open Dashboard</a>
@@ -274,13 +274,13 @@
   <main>
     <section class="section">
       <h2>Project Snapshot</h2>
-      <p class="lead">December 14, 2026: the confirmed agent wins <strong>671 of 1,000 never-used seeds (67.1%)</strong> on Ironclad A0, in a test fixed in writing before it ran. It is one 5.6M-parameter transformer that makes every decision, trained by self-play PPO on a vectorized version of the simulator, with an honest search on top that tries the net's top 4 moves in 8 sampled worlds each. The previous approach (an RL deck policy plus separate combat search) had been stuck near 50% for 17 days; the rebuild broke through in four days. Every earlier search result that read the true seed is labelled <span class="tag cv">clairvoyant</span> and kept only for reference. The full dated story, including the weeks it was stuck, is on the <a href="timeline.html">timeline</a>.</p>
+      <p class="lead">December 21, 2026: the confirmed agent wins <strong>920 of 1,000 never-used seeds (92.0%)</strong> on Ironclad A0, in a test fixed in writing before it ran. It is one transformer that makes every decision, trained by self-play PPO on a vectorized version of the simulator, with an honest search on top that tries the net's top 4 moves in 8 sampled worlds each. The previous approach (an RL deck policy plus separate combat search) had been stuck near 50% for 17 days; the rebuild broke through in four days. Every earlier search result that read the true seed is labelled <span class="tag cv">clairvoyant</span> and kept only for reference. The full dated story, including the weeks it was stuck, is on the <a href="timeline.html">timeline</a>.</p>
       <div class="metric-grid">
-        <div class="metric"><span>Confirmed agent, 1,000 fresh seeds (Dec 14)</span><strong>67.1% wins</strong></div>
-        <div class="metric"><span>Previous agent, same seeds</span><strong>60.3%</strong></div>
+        <div class="metric"><span>Confirmed agent, 1,000 fresh seeds (Dec 21)</span><strong>92.0% wins</strong></div>
+        <div class="metric"><span>Previous agent, same seeds</span><strong>67.6%</strong></div>
         <div class="metric"><span>Before the rebuild (fresh seeds, Dec 8)</span><strong>47.1%</strong></div>
         <div class="metric"><span>Honest search alone (Nov 8, 500 seeds)</span><strong>1.2%</strong></div>
-        <div class="metric"><span>Net alone, no search (practice seeds)</span><strong>up to 47%</strong></div>
+        <div class="metric"><span>Net alone, no search (practice seeds, Dec 14)</span><strong>up to 47%</strong></div>
         <div class="metric"><span>Time per game with search</span><strong>~24 s on GPU</strong></div>
         <div class="metric"><span>Self-play speed (laptop, 8 GB GPU)</span><strong>~1,400 decisions/s</strong></div>
         <div class="metric"><span>Clairvoyant mainline_v3 (June, reference)</span><strong>9 / 150</strong></div>
@@ -294,7 +294,7 @@
         <div class="phase done"><span class="st">done</span><h3>Phase 0 &mdash; Reproduce</h3><p>Rebuilt the sim on a WSL2 laptop (no sudo); mainline_v3 reproduced byte-for-byte on all 150 seeds.</p></div>
         <div class="phase done"><span class="st">done</span><h3>Phase 1 &mdash; Honest search</h3><p>C++ <code>copy()</code>/<code>determinize()</code>; honest 1-ply combat and draft teacher. Baseline: 1 win, floor 22.4 (<a href="experiments/014_honest_search.md">014</a>).</p></div>
         <div class="phase done"><span class="st">done</span><h3>Phase 2 &mdash; Native C++ search</h3><p>Batched AVX2 rollouts (bit-identical, ~37&times;/rollout), ensemble MCTS, adaptive samples, potion conservation. Gate passed on holdout-150: K=64 7 wins / floor 26.7 vs K=8 3 / 23.1 (<a href="experiments/015_cpp_search.md">015</a>).</p></div>
-        <div class="phase now"><span class="st">in progress</span><h3>Phase 3 &mdash; Consistent Ironclad A0 wins</h3><p><strong>67.1% on fresh seeds (Dec 14).</strong> An RL out-of-combat policy took wins from 1.2% to 36% in a week (<a href="experiments/017_rl_out_of_combat.md">017</a>, <a href="experiments/018_rl_round3.md">018</a>); potion pricing, a combat net trained on search choices and a boss-fight discount reached ~50%, where it stalled. The rebuild (<a href="experiments/rl_scaleup_plan_2026-12-10.md">plan</a>): a vectorized simulator, one transformer for every decision, self-play PPO from a warm start on our own search games, and honest search on top: 63.4% on Dec 13, 67.1% on Dec 14. Next: search as teacher during training, then a larger net. Milestones 75% &rarr; 85%+.</p></div>
+        <div class="phase now"><span class="st">in progress</span><h3>Phase 3 &mdash; Consistent Ironclad A0 wins</h3><p><strong>92.0% on fresh seeds (Dec 21).</strong> An RL out-of-combat policy took wins from 1.2% to 36% in a week (<a href="experiments/017_rl_out_of_combat.md">017</a>, <a href="experiments/018_rl_round3.md">018</a>); potion pricing, a combat net trained on search choices and a boss-fight discount reached ~50%, where it stalled. The rebuild (<a href="experiments/rl_scaleup_plan_2026-12-10.md">plan</a>): a vectorized simulator, one transformer for every decision, self-play PPO from a warm start on our own search games, and honest search on top: 63.4% on Dec 13, 67.1% on Dec 14, 92.0% on Dec 21, past the 75% and 85% milestones.</p></div>
         <div class="phase next"><span class="st">later</span><h3>Phase 4 &mdash; Ironclad ascensions</h3><p>Ascension in the observation, curriculum by band (A1&ndash;5 &hellip; A16&ndash;20). Targets A10 70%+, A15 55%+, A20 40%+.</p></div>
         <div class="phase next"><span class="st">later</span><h3>Phases 5&ndash;6 &mdash; Silent, Defect, Watcher</h3><p>Implement the missing class logic in the sim, differential-tested against the real game; character-agnostic observation; rerun Phases 3&ndash;4 warm-started from Ironclad.</p></div>
         <div class="phase next"><span class="st">later</span><h3>Phase 7 &mdash; Completion</h3><p>Act 4 and the Heart; real-game validation per character &times; ascension; final win-rate table with CIs on held-out seeds.</p></div>
@@ -388,7 +388,7 @@
       <div class="grid">
         <article class="card">
           <h3>Rebuilt agent: one transformer + search <span class="tag hon">honest</span></h3>
-          <p>Confirmed <strong>67.1%</strong> on 1,000 fresh seeds (Dec 14, vs 60.3% for the Dec 13 version, p = 0.00006). First confirmed Dec 13 at 63.4% vs the old agent's 48.8% (p = 2.6&times;10<sup>&minus;13</sup>). One net for every decision, self-play PPO, honest top-4 &times; 8-world search with net play-outs.</p>
+          <p>Confirmed <strong>92.0%</strong> on 1,000 fresh seeds (Dec 21, vs 67.6% for the Dec 14 version, p = 5.0&times;10<sup>&minus;50</sup>). First confirmed Dec 13 at 63.4% vs the old agent's 48.8% (p = 2.6&times;10<sup>&minus;13</sup>). One net for every decision, self-play PPO, honest top-4 &times; 8-world search with net play-outs.</p>
           <a href="timeline.html">Read the timeline</a>
         </article>
         <article class="card">

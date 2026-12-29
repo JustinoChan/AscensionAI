@@ -4,6 +4,10 @@ AscensionAI is a distributed reinforcement-learning system for **Slay the Spire*
 
 The project is built as an ML systems portfolio piece: it shows how to wrap a live desktop game in a reproducible training loop, keep multiple rollout processes healthy, reject stale data, evaluate policies on controlled seeds, and turn raw training logs into inspectable public artifacts.
 
+**Current result (December 21, 2026):** the agent wins **92.0% of runs (920 of 1,000 fresh seeds)** as Ironclad on Ascension 0, up from about 1% in early November. It is one transformer trained by self-play on a headless C++ simulator, with a search on top that samples hidden information instead of reading the seed. See the [timeline](https://justinochan.github.io/AscensionAI/timeline.html) and the [result log](docs/experiments/ADOPTION_RULE.md).
+
+The architecture, setup and commands below cover the original live-game pipeline, where the project started.
+
 ![AscensionAI architecture](docs/assets/architecture.svg)
 
 ## Review First
@@ -33,9 +37,9 @@ The project is built as an ML systems portfolio piece: it shows how to wrap a li
 - **Deterministic seed-set evaluation** comparing heuristic, BC, and PPO policies on the same seed list.
 - **Log-driven analysis** through CSV metrics, training plots, experiment reports, and a static dashboard.
 
-## Current Snapshot
+## Live-Game Results (May 2026)
 
-Updated May 27, 2026. Raw logs, rollout files, and model checkpoints stay out of git. Public experiment reports are in the [experiment registry](https://justinochan.github.io/AscensionAI/experiments/index.json).
+These numbers are from before the move to the simulator. Raw logs, rollout files, and model checkpoints stay out of git. Public experiment reports are in the [experiment registry](https://justinochan.github.io/AscensionAI/experiments/index.json).
 
 | Result | Value |
 |---|---:|
@@ -70,21 +74,17 @@ Slay the Spire instances
     -> eval_model.py fixed-seed comparisons
 ```
 
-The strongest part of the current project is the complete training and evaluation system. The network was upgraded from (256, 256) Tanh to (512, 256, 256) GELU via warm transfer, doubling representational capacity without losing learned behavior. The Act 1 boss remains the primary bottleneck: the agent beats the boss 38% of the time in eval but only 20% of games reach Act 2. The best single training run reached floor 50 (Act 3). No full victories yet.
+The strongest part of the live-game version is the complete training and evaluation system. The network was upgraded from (256, 256) Tanh to (512, 256, 256) GELU via warm transfer, doubling representational capacity without losing learned behavior. The Act 1 boss was the primary bottleneck: the agent beat the boss 38% of the time in eval but only 20% of games reached Act 2. The best single training run reached floor 50 (Act 3). The live-game version never recorded a full victory; the first wins came in June on the simulator.
 
-Recent changes: added HP-urgency-scaled rest-site heal reward to fix the agent choosing upgrades over healing at critical HP (e.g. 23 HP before Act 1 boss). Heal reward scales with `(1 - hp_before/max_hp)` so healing at 25% HP gives ~0.45 reward (beats the 0.30 upgrade reward) while healing at 75% HP gives ~0.15 (upgrade wins). The 200-game eval at 19,400+ training games shows boss win rate jumped from 21.7% to 38.1%, with 8 runs reaching floor 30+ including two Act 3 runs (floors 42 and 46). Earlier changes included 585-d observation expansion with 19 monster power slots, upgrade reward (+0.30), and boss-specific reward shaping.
+Last live-game changes: added HP-urgency-scaled rest-site heal reward to fix the agent choosing upgrades over healing at critical HP (e.g. 23 HP before Act 1 boss). Heal reward scales with `(1 - hp_before/max_hp)` so healing at 25% HP gives ~0.45 reward (beats the 0.30 upgrade reward) while healing at 75% HP gives ~0.15 (upgrade wins). The 200-game eval at 19,400+ training games shows boss win rate jumped from 21.7% to 38.1%, with 8 runs reaching floor 30+ including two Act 3 runs (floors 42 and 46). Earlier changes included 585-d observation expansion with 19 monster power slots, upgrade reward (+0.30), and boss-specific reward shaping.
 
 ## Planned Changes
 
-| Priority | Change | Rationale |
+| Priority | Change | What it involves |
 |---|---|---|
-| **Active** | Train on heal reward + expanded observation — target first win | Boss WR jumped 21.7% → 38.1% after heal reward; agent needs to survive Act 2 consistently |
-| **Active** | Monitor heal-vs-upgrade decision quality | HP-urgency heal reward should reduce pre-boss deaths from upgrading at low HP |
-| **Next** | Bounded eval after ~25,000 training games | Track Act 2 survival and whether deep runs (floor 30+) become consistent |
-| **Medium-term** | Migrate shop decisions to RL | Shop is the last strategic screen still fully heuristic |
-| **Medium-term** | Richer map path features | If elite count doesn't shift despite reward fix, the 39-d map observation may need more path-planning features |
-| **Long-term** | Additional characters (Silent, Defect, Watcher) | Each needs new card/relic tables, BC heuristics, and character-specific observation blocks |
-| **Long-term** | Ascension progression | Higher ascensions add elite/boss modifiers requiring curriculum-style training |
+| **Next** | Ironclad ascensions | Add the ascension level to what the agent sees, and train from low to high ascensions |
+| **Later** | Silent, Defect and Watcher | Add their class logic to the simulator, test it against the real game, then train from the Ironclad agent |
+| **Later** | Act 4 and the Heart | Finish the full game and check the results in the real game |
 
 ## About
 
@@ -415,7 +415,7 @@ python scripts\analyze_training_rewards.py --csv logs\training_stats.csv
 ## Current Limitations
 
 - The project currently targets **Ironclad** only.
-- Training assumes normal live STS gameplay through CommunicationMod; it is not a fast headless simulator.
+- The setup in this README trains on the live game through CommunicationMod. The current agent trains on a headless simulator, which these steps don't cover.
 - The RL policy controls all strategic decisions (combat, card rewards, rest sites, map pathing, boss relics, events). Shop purchases and mechanical screens (chests, grids, confirms) remain heuristic.
 - The README examples assume a local Windows install at `C:/AscensionAI`; adjust paths if your clone lives elsewhere.
 

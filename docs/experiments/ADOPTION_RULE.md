@@ -95,3 +95,8 @@ The same configuration scores 51.2% on eval500 + eval500b. Those sets were used 
 - A, last confirmed (P2 net p1d iteration 3300): **603/1000**.
 - B, next stack (nets/p2/weekly_20261214_net_ckpt_it9100.pt): **671/1000**.
 - Exact McNemar p=5.76301e-05. B >= A: **confirmed**; MAINLINE_P2_NET = nets/p2/weekly_20261214_net_ckpt_it9100.pt.
+
+**Weekly check, 2026-12-21** (P2 era; pre-registered: `sim_logs/PREREG_weekly_2026-12-21.txt`). 1000 fresh seeds, paired, both arms honest K=8/M=4 search:
+- A, last confirmed (nets/p2/weekly_20261214_net_ckpt_it9100.pt): **676/1000**.
+- B, next stack (nets/p2/weekly_20261221_net_p1e3_ckpt_it62200.pt): **920/1000**.
+- Exact McNemar p=4.9733e-50. B >= A: **confirmed**; MAINLINE_P2_NET = nets/p2/weekly_20261221_net_p1e3_ckpt_it62200.pt.
