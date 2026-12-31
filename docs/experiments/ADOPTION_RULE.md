@@ -1,5 +1,7 @@
 # Adoption rule: stack small wins, confirm weekly
 
+> **Note, 2026-12-28:** every win rate in this log is a simulator result. The simulator has [known differences from the real game](https://justinochan.github.io/AscensionAI/#known-differences), and their effect hasn't been measured. "Official" and "unbiased" below refer to the choice of seeds, not to the real game.
+
 JustinoChan decided this on 2026-11-30, replacing the earlier rule that every change needed a 1000-seed paired p<0.05.
 
 ## Cheap changes

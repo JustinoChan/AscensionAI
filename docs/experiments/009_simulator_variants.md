@@ -1,5 +1,7 @@
 # 009 Headless-Simulator Era — Variant Series (A–M) and First Wins
 
+> **Note:** the search in this report replayed the true seed, so it knew future draws and enemy moves. Results that use it are kept for reference only. Report [014](014_honest_search.md) tests mainline_v3 again without that information. The simulator results on this page are not real-game win rates: the simulator has [known differences from the real game](https://justinochan.github.io/AscensionAI/#known-differences).
+
 **Dates:** 2026-06-10 → 2026-06-14
 **Environment:** `sts_lightspeed` headless C++ simulator via the `sts_gym` Gymnasium fork (Ironclad, full-run, 1200-d observation, 128 masked actions)
 **Method:** process-separated PPO (torch-free env workers + torch trainer over IPC); staged experiments that change **one lever at a time** for clean attribution; fixed-seed greedy evaluation throughout.

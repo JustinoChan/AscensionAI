@@ -1,5 +1,7 @@
 # 017 RL Out-of-Combat Policy (Phase 3, step 3.2)
 
+> **Note, 2026-12-28:** every win rate on this page is a simulator result, not a real-game win rate. The simulator has [known differences from the real game](https://justinochan.github.io/AscensionAI/#known-differences).
+
 **Date:** 2026-11-08 → 2026-11-09
 **Status:** **gate passed.** The first learned component to clearly beat the hand-written stack.
 **Headline:** eval500, honest K=64 combat: **28/500 wins (5.6%, 95% CI 3.9–8.0%) vs 6/500 (1.2%, CI 0.6–2.6%)** for the heuristic mainline. Paired results: 27 seeds won only with RL and 5 only with the baseline, exact McNemar p < 0.001. Average floor **32.14 vs 24.21 (+7.92, bootstrap CI +6.82 … +9.01)**.

@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AscensionAI Results Dashboard</title>
+  <meta name="description" content="AscensionAI results: the current agent (92.0% in the simulator), simulator runs, and the historical live-game training charts.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AscensionAI Results Dashboard">
+  <meta property="og:description" content="AscensionAI results: the current agent (92.0% in the simulator), simulator runs, and the historical live-game training charts.">
+  <meta property="og:url" content="https://justinochan.github.io/AscensionAI/dashboard/">
   <style>
     :root {
       --bg: #f6f7f9;
@@ -172,7 +177,7 @@
       <a href="../docs.html">Docs</a>
       <a href="../scripts.html">Scripts</a>
       <a href="../experiments/">Experiments</a>
-      <a href="../AscensionAI_Technical_Writeup.md">Writeup</a>
+      <a href="../AscensionAI_Technical_Writeup.html">Writeup</a>
       <a href="https://github.com/JustinoChan">Portfolio</a>
       <a href="https://github.com/JustinoChan/AscensionAI">GitHub</a>
     </nav>
@@ -180,22 +185,24 @@
 
   <header class="dashboard-header">
     <h1>AscensionAI Results Dashboard</h1>
-    <p>Tracks AscensionAI from the live-game PPO era to the current headless-simulator agent. The headline reflects the best <strong>honest</strong> agent (search samples hidden information instead of reading the seed; see <a href="../experiments/014_honest_search.md">014</a>). Earlier search results, including mainline_v3, are kept as <strong>clairvoyant (seed-peeking)</strong> references. The charts and tables further down are the <strong>historical live-game PPO training era</strong> (through ~19.5k games), which plateaued at ~14.7 floor and motivated the June&nbsp;10 pivot to the simulator. Load local CSV exports to chart your own runs.</p>
+    <p>Tracks AscensionAI from the live-game PPO era to the current headless-simulator agent. The headline reflects the best <strong>honest</strong> agent (search samples hidden information instead of reading the seed; see <a style="color:#9fd0ff" href="../experiments/014_honest_search.html">report 014</a>). The headline is a simulator result, not a real-game win rate: the simulator has <a style="color:#9fd0ff" href="../index.html#known-differences">known rule differences</a>, and a corrected simulator figure will follow. Earlier search results, including mainline_v3, are kept as <strong>clairvoyant (seed-peeking)</strong> references. The charts and tables further down are the <strong>historical live-game PPO training era</strong> (through ~19.5k games), which plateaued at ~14.7 floor and motivated the June&nbsp;10 pivot to the simulator. Load local CSV exports to chart your own runs.</p>
   </header>
 
   <main>
     <div class="toolbar">
       <label class="upload" for="csvInput">Load CSV files</label>
       <input id="csvInput" type="file" accept=".csv" multiple>
-      <span id="status" class="note">Confirmed agent (Dec 21, 2026) = <strong>one transformer for every decision + honest search</strong> (top 4 moves &times; 8 sampled worlds, net play-outs) &mdash; <strong>92.0% wins on 1,000 fresh pre-registered seeds</strong>, Ironclad A0. Dated history on the <a href="../timeline.html">timeline</a>. The Honest Sim Runs table lists the 150-seed runs from November; the mainline stage panel below is the clairvoyant (seed-peeking) history. The charts and the Fixed-Seed / Run-Metadata tables below are the <strong>historical live-game PPO era</strong> (585-d &rarr; 717-d models, May&ndash;June, plateaued at ~14.7 floor / 0 wins) kept for the record. Load <code>training_stats.csv</code>, <code>bc_train_stats.csv</code>, and <code>eval_stats.csv</code> to chart local live-game runs.</span>
+      <span id="status" class="note">Confirmed agent (Dec 21, 2026) = <strong>one transformer for every decision + honest search</strong> (top 4 moves &times; 8 sampled worlds, net play-outs) &mdash; <strong>92.0% wins on 1,000 fresh pre-registered seeds in the simulator</strong>, Ironclad A0. Dated history on the <a href="../timeline.html">timeline</a>. The Honest Sim Runs table lists runs from before the rebuild (exported December 14); the mainline stage panel below is the clairvoyant (seed-peeking) history. The charts and the Fixed-Seed / Run-Metadata tables below are the <strong>historical live-game PPO era</strong> (585-d &rarr; 717-d models, May&ndash;June, plateaued at ~14.7 floor / 0 wins) kept for the record. Load <code>training_stats.csv</code>, <code>bc_train_stats.csv</code>, and <code>eval_stats.csv</code> to chart local live-game runs.</span>
     </div>
 
     <section class="grid" id="cards"></section>
 
     <section class="table-panel">
-      <h2>Honest Sim Runs (150 fixed seeds)</h2>
-      <p style="color:#5d6875; margin:0 0 12px;">From the results ledger (<a href="../experiments/sim_runs.json">sim_runs.json</a>); every row uses the same seeds. <em>Clairvoyant</em> rows replayed the true seed and are references only.</p>
+      <h2>Honest Sim Runs</h2>
+      <p style="color:#5d6875; margin:0 0 12px;">From the results ledger (<a href="../experiments/sim_runs.json">sim_runs.json</a>), 150 or more seeds each. Different runs use different seed sets, so compare rows only within the same set. <em>Clairvoyant</em> rows replayed the true seed and are references only.</p>
+      <details><summary style="cursor:pointer;font-weight:700;padding:6px 0">Show all runs</summary>
       <table id="honestRuns"><thead><tr><th>Run</th><th>Wins</th><th>Avg floor</th><th>Act 2 / 3</th><th>s / seed</th><th>Setting</th></tr></thead><tbody><tr><td colspan="6">loading&hellip;</td></tr></tbody></table>
+      </details>
       <script>
         fetch("../experiments/sim_runs.json").then(r => r.json()).then(d => {
           const esc = s => String(s == null ? "" : s).replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
@@ -203,7 +210,7 @@
           const best = runs.filter(r => !r.clairvoyant).reduce((a, b) => (!a || b.avg_floor > a.avg_floor) ? b : a, null);
           document.querySelector("#honestRuns tbody").innerHTML = runs.map(r =>
             `<tr${r === best ? ' style="background:#d4edda;font-weight:700"' : (r.clairvoyant ? ' style="background:#fdf6e3"' : "")}>` +
-            `<td>${esc(r.name)}${r.clairvoyant ? " (clairvoyant)" : ""}</td><td>${r.wins}</td><td>${r.avg_floor.toFixed(2)}</td>` +
+            `<td>${esc(r.name)}${r.clairvoyant ? " (clairvoyant)" : ""}</td><td>${r.wins}/${r.seeds}</td><td>${r.avg_floor.toFixed(2)}</td>` +
             `<td>${r.reached_act2} / ${r.reached_act3}</td><td>${r.secs_per_seed_mean ?? "&ndash;"}</td><td>${esc(r.description)}</td></tr>`).join("");
         }).catch(() => { document.querySelector("#honestRuns tbody").innerHTML = '<tr><td colspan="6">sim_runs.json not available</td></tr>'; });
       </script>
@@ -212,7 +219,7 @@
     <section class="table-panel">
       <h2>mainline_v3 build history &mdash; clairvoyant (seed-peeking) search</h2>
       <p style="color:#5d6875; margin:0 0 12px;">
-        The deployed agent plays on the headless <code>sts_lightspeed</code> simulator: <strong>combat by 1-ply replay search</strong> (each candidate action rolled to the end of the fight) layered with a <strong>diagnose-first macro stack</strong> for non-combat decisions. It was built one attributable lever at a time, each A/B-tested at 150 fixed seeds. Full reasoning in the <a href="../experiments/">Experiments</a> reports (009&ndash;011).
+        In June, mainline_v3 played on the headless <code>sts_lightspeed</code> simulator: <strong>combat by 1-ply replay search</strong> (each candidate action rolled to the end of the fight) layered with a <strong>diagnose-first macro stack</strong> for non-combat decisions. It was built one attributable lever at a time, each A/B-tested at 150 fixed seeds. Full reasoning in the <a href="../experiments/">Experiments</a> reports (009&ndash;011).
       </p>
       <table>
         <thead><tr><th>Stage</th><th>Eval</th><th>Avg floor</th><th>Wins</th><th>What changed</th></tr></thead>
@@ -419,9 +426,9 @@
     </section>
 
     <section class="table-panel">
-      <h2>Decision Architecture &mdash; mainline_v3</h2>
+      <h2>Decision Architecture &mdash; mainline_v3 (June 2026)</h2>
       <p style="color:#5d6875; margin:0 0 12px;">
-        The deployed simulator agent is a hybrid. <strong>Combat is played by 1-ply replay search</strong> (each legal action rolled to the end of the fight, best score taken). <strong>Non-combat decisions default to a trained policy</strong> (the from-scratch simulator PPO net, <code>policy_varE</code>) with narrow, <strong>diagnosed macro overrides</strong> only on the screens where measurement found a specific deficiency &mdash; each override gated and reversible via an env toggle. This supersedes the live-game 717-d RL deck-builder shown in the historical era above (that agent never won).
+        The June simulator agent was a hybrid. <strong>Combat is played by 1-ply replay search</strong> (each legal action rolled to the end of the fight, best score taken). <strong>Non-combat decisions default to a trained policy</strong> (the from-scratch simulator PPO net, <code>policy_varE</code>) with narrow, <strong>diagnosed macro overrides</strong> only on the screens where measurement found a specific deficiency &mdash; each override gated and reversible via an env toggle. This supersedes the live-game 717-d RL deck-builder shown in the historical era above (that agent never won).
       </p>
       <table>
         <thead><tr><th>Decision</th><th>Handler</th><th>Notes</th></tr></thead>
@@ -709,11 +716,11 @@
     function renderCards() {
       const cards = [
         ["Confirmed agent", CURRENT.agent, CURRENT.era],
-        ["Win rate", `${fmt(CURRENT.winPct, 1)}%`, `${CURRENT.evalSeeds.toLocaleString()} fresh pre-registered seeds`],
+        ["Win rate in the simulator", `${fmt(CURRENT.winPct, 1)}%`, `${CURRENT.evalSeeds.toLocaleString()} fresh pre-registered seeds`],
         ["Wins", `${CURRENT.wins} / ${CURRENT.evalSeeds}`, `previous agent ${fmt(CURRENT.prevPct, 1)}% on the same seeds`],
         ["Before the rebuild", `${fmt(CURRENT.wallPct, 1)}%`, "stuck near 50%, Nov 23&ndash;Dec 9"],
-        ["Search", CURRENT.combat, "samples hidden info, never reads it"],
-        ["Honest start (Nov 8)", "1.2%", "search alone, 500 seeds"],
+        ["Search", CURRENT.combat, "samples hidden info, never reads the seed"],
+        ["Honest start (Nov 8)", "1.2%", "search with hand-written rules, 500 seeds"],
         ["Clairvoyant ref", "9 / 150", "mainline_v3 with seed-peeking search"],
         ["Updated", CURRENT.updated, `<a href="../timeline.html">timeline</a> &middot; live-PPO history below`]
       ];

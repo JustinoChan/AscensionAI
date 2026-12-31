@@ -1,5 +1,7 @@
 # Deck RL with act-level paired returns (#3, built 2026-12-08)
 
+> **Note, 2026-12-28:** every win rate on this page is a simulator result, not a real-game win rate. The simulator has [known differences from the real game](https://justinochan.github.io/AscensionAI/#known-differences).
+
 **Why:** deck PPO saturated after rl15. It learns from whole-run returns, which give about one outcome bit per ~40 deck decisions and are very noisy.
 
 ## How it works

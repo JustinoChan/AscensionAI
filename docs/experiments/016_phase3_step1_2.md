@@ -1,5 +1,7 @@
 # 016 Phase 3, Steps 1–2: Learned Search Shortcuts and Honest Macro Search
 
+> **Note, 2026-12-28:** every win rate on this page is a simulator result, not a real-game win rate. The simulator has [known differences from the real game](https://justinochan.github.io/AscensionAI/#known-differences).
+
 **Dates:** 2026-11-06 → 2026-11-07
 **Status:** step 1 (value net + prior) is negative and shelved. Step 2a (card-reward search) gives the largest floor gain of the project, but wins did not improve. Step 2b (rest vs smith) is neutral.
 **Base:** mainline_h1, which is honest C++ 1-ply search with K=64 (015). Eval-150: 6 wins, floor 24.61, median 136 s per seed. Every comparison below is paired on the same 150 eval seeds against this run.

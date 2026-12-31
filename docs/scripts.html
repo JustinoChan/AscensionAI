@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AscensionAI Scripts</title>
+  <meta name="description" content="What each AscensionAI live-game script does: launchers, training, evaluation, environment, and analysis.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AscensionAI Scripts">
+  <meta property="og:description" content="What each AscensionAI live-game script does: launchers, training, evaluation, environment, and analysis.">
+  <meta property="og:url" content="https://justinochan.github.io/AscensionAI/scripts.html">
   <style>
     :root {
       --ink: #17202a;
@@ -91,6 +96,7 @@
       gap: 14px;
     }
     .quick {
+      min-width: 0;
       background: #ffffff;
       border: 1px solid var(--line);
       border-radius: 8px;
@@ -189,6 +195,7 @@
     <div class="hero-inner">
       <h1>Script Reference</h1>
       <p>AscensionAI is organized as a set of focused launchers, training scripts, evaluation tools, environment modules, and analysis utilities. This page explains what each one does and when to use it.</p>
+      <p style="margin-top:12px">These are the scripts for the original live-game version. The current agent runs on a simulator; its code is in <a style="color:#9fd0ff" href="https://github.com/JustinoChan/AscensionAI/tree/claude/project-thread-p8o8l7/sim">sim/ on the development branch</a>.</p>
     </div>
   </header>
 
@@ -324,7 +331,7 @@
               <td><code>scripts/eval_model.py</code></td>
               <td><span class="tag">greedy eval</span></td>
               <td>Runs heuristic or model policies without exploration on fixed seeds.</td>
-              <td><code>logs/eval_stats.csv</code>, <code>logs/eval_debug.log</code></td>
+              <td><code>logs/eval_stats.csv</code>, <code>Eval/eval_debug.log</code></td>
             </tr>
             <tr>
               <td><code>scripts/make_eval_seeds.py</code></td>
@@ -421,6 +428,16 @@
               <td><code>scripts/fight_tracker.py</code></td>
               <td><span class="tag">combat metrics</span></td>
               <td>Elite and boss fight tracking, including terminal deaths that still report as in-combat.</td>
+            </tr>
+            <tr>
+              <td><code>scripts/compact_fight_detail.py</code></td>
+              <td><span class="tag">log upkeep</span></td>
+              <td>Rolls old rows of <code>logs/fight_detail.csv</code> into a summary file so the log can't grow without limit.</td>
+            </tr>
+            <tr>
+              <td><code>scripts/spirecomm_patches.py</code></td>
+              <td><span class="tag">bridge fixes</span></td>
+              <td>Runtime fixes for SpireComm's input and output threads, applied without editing the bundled library.</td>
             </tr>
           </tbody>
         </table>

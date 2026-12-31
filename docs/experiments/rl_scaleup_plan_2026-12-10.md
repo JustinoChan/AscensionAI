@@ -1,5 +1,7 @@
 # Breaking the ~50% wall: how we compare with current RL practice, and a scale-up plan (2026-12-10)
 
+> **Note, 2026-12-28:** every win rate of ours on this page is a simulator result, not a real-game win rate. The simulator has [known differences from the real game](https://justinochan.github.io/AscensionAI/#known-differences), and their effect hasn't been measured.
+
 **Where we are:** the confirmed mainline wins **47.1%** of Ironclad A0 runs on fresh seeds. Since then, about 10 attempts (combat-net retrains, MCTS, boss RL, three styles of deck PPO, search tweaks) have each landed between −3 and +2 points.
 
 ## What the strongest recent Slay the Spire agents do
@@ -30,7 +32,7 @@ Both are Ironclad A20 + Heart, the hardest setting, as reported on their own pag
   - The MIT repo has inference code only.
   - Its fight-end reward (eq. 6) is ΔHP plus, on a win, the change in a learned **run-win value**. The "after" state is compared with the same state with potions, gold and max HP reset to pre-fight values. The combat score is therefore tied to the probability of winning the run, instead of hand-set terms.
 
-These two show that 90%+ is reachable on our exact game **honestly and on desktop hardware**, given enough self-play and a run-level value.
+These two show that 90%+ is reachable in Slay the Spire **honestly and on desktop hardware**, given enough self-play and a run-level value.
 
 ## Decisions (coordinator, 2026-12-10)
 

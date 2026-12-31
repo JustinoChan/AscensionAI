@@ -103,7 +103,7 @@ isInstantLerp=true
 EOF
 
     echo "Starting eval (single instance, $GAMES games)..."
-    echo "Monitor: tail -f $PROJECT_DIR/logs/eval_debug.log"
+    echo "Monitor: tail -f $PROJECT_DIR/Eval/eval_debug.log"
 
     while true; do
         cd "$GAME_DIR"

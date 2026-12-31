@@ -1,5 +1,7 @@
 # Loss breakdown: stacked mainline (2026-12-06)
 
+> **Note, 2026-12-28:** every win rate on this page is a simulator result, not a real-game win rate. The simulator has [known differences from the real game](https://justinochan.github.io/AscensionAI/#known-differences).
+
 **Runs compared**, Ironclad A0, eval500 + eval500b, 1000 seeds each:
 - **Stacked mainline:** rl15 deck policy + honest K=64 1-ply + PV10 + exi1 root prior c=5 + exi1 play-outs + boss γ0.99. Logs: `eval500_rl15_main` + `eval500b_rl15_main`.
 - **Baseline:** rl11 + the same combat without γ, from [loss_breakdown_2026-11-30](loss_breakdown_2026-11-30.md).

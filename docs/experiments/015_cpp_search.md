@@ -1,5 +1,7 @@
 # 015 Native C++ Search: more honest samples per decision
 
+> **Note, 2026-12-28:** every win rate on this page is a simulator result, not a real-game win rate. The simulator has [known differences from the real game](https://justinochan.github.io/AscensionAI/#known-differences).
+
 **Date:** 2026-11-06
 **Status:** Phase 2 is done and the gate passed on the 150-seed holdout.
 **Best honest engine:** 1-ply search with **K=64** sampled worlds.

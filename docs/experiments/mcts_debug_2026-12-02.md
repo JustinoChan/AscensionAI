@@ -1,5 +1,7 @@
 # MCTS debug (2026-12-02)
 
+> **Note, 2026-12-28:** every win rate on this page is a simulator result, not a real-game win rate. The simulator has [known differences from the real game](https://justinochan.github.io/AscensionAI/#known-differences).
+
 **Why:** every MCTS variant lost badly to 1-ply + γ0.99 on held-out bosses: value-net leaves, strong-player value net, and play-out leaves (45–56% vs 72–84%). All of them ended fights, even won ones, with 0.00 potions, while 1-ply kept about 0.6. Debugging was done at nice 19, alongside the queue.
 
 ## Step 1: is the tree's Python stepping the same as the C++ 1-ply evaluation?

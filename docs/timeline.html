@@ -4,7 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AscensionAI timeline</title>
-  <meta name="description" content="Dated log of how AscensionAI went from 0 wins to 92% on Ironclad A0: breakthroughs, setbacks, and the weeks it was stuck.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AscensionAI timeline">
+  <meta property="og:description" content="Dated log of how AscensionAI went from 0 wins in the real game to 92% in a Slay the Spire simulator (Ironclad A0): breakthroughs, setbacks, and the weeks it was stuck.">
+  <meta property="og:url" content="https://justinochan.github.io/AscensionAI/timeline.html">
+  <meta name="description" content="Dated log of how AscensionAI went from 0 wins in the real game to 92% in a Slay the Spire simulator (Ironclad A0): breakthroughs, setbacks, and the weeks it was stuck.">
   <style>
     :root {
       --ink: #17202a;
@@ -75,8 +79,8 @@
     ol.tl li.stuck { background: #fffaf0; }
     .when { font-size: 13px; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
     .kind { display: inline-block; margin-left: 8px; border-radius: 4px; padding: 0 6px; font-size: 12px; font-weight: 700; vertical-align: 1px; }
-    .k-win { background: #dcf0e2; color: var(--green); }
-    .k-stuck { background: #fdf0d2; color: var(--amber); }
+    .k-win { background: #dcf0e2; color: #1f6b35; }
+    .k-stuck { background: #fdf0d2; color: #875608; }
     .k-setback { background: #f7dede; color: var(--red); }
     .k-call { background: #dfeaf5; color: var(--blue); }
     .k-step { background: #eceff3; color: var(--muted); }
@@ -113,7 +117,7 @@
       <a href="docs.html">Docs</a>
       <a href="scripts.html">Scripts</a>
       <a href="experiments/">Experiments</a>
-      <a href="AscensionAI_Technical_Writeup.md">Writeup</a>
+      <a href="AscensionAI_Technical_Writeup.html">Writeup</a>
       <a href="https://github.com/JustinoChan">Portfolio</a>
       <a href="https://github.com/JustinoChan/AscensionAI">GitHub</a>
     </nav>
@@ -121,28 +125,28 @@
 
   <div class="intro">
     <div class="intro-inner">
-      <h1>From 0 wins to 92%: the AscensionAI timeline</h1>
-      <p>Every dated step on the way to an Ironclad agent that beats Slay the Spire (Ascension 0, win = Act 3 boss), including the weeks it was stuck. Win rates are for <strong>honest</strong> play: the agent's search samples what a player can't see instead of reading the game's seed. Times are Pacific.</p>
+      <h1>From 0 wins in the real game to 92% in a simulator</h1>
+      <p>The AscensionAI timeline: every dated step to an Ironclad agent that won 92% of runs in a simulator of Slay the Spire (Ascension 0, win = Act 3 boss), including the weeks it was stuck. Win rates from June 10 on are simulator results, not real-game win rates: the simulator has <a style="color:#9fd0ff" href="index.html#known-differences">known differences from the real game</a>. From November 6 on they are for <strong>honest</strong> play, where the search samples what a player can't see instead of reading the game's seed. Times are Pacific.</p>
       <div class="stats">
-        <div class="stat"><span>Win rate, 1,000 fresh seeds</span><strong>92.0%</strong></div>
-        <div class="stat"><span>Honest baseline, Nov 6</span><strong>~1%</strong></div>
+        <div class="stat"><span>Simulator win rate, 1,000 fresh seeds</span><strong>92.0%</strong></div>
+        <div class="stat"><span>Search with hand-written rules, Nov 8</span><strong>1.2%</strong></div>
         <div class="stat"><span>Stuck near 50%</span><strong>Nov 23&ndash;Dec 9</strong></div>
-        <div class="stat"><span>Last updated</span><strong>Dec 21, 2026</strong></div>
+        <div class="stat"><span>Last updated</span><strong>Dec 28, 2026</strong></div>
       </div>
     </div>
   </div>
 
   <main>
     <section>
-      <h2>Win rate since honest search</h2>
-      <p class="lead">Ironclad A0, one point per change that held up; the line stays flat until the next change replaced it. <strong>Test seeds</strong> are the 500 fixed seeds used to choose between changes, so they run a little optimistic. <strong>Fresh seeds</strong> are 1,000 seeds never used before, fixed in writing before the run; those are the official numbers. Shaded spans are periods when nothing we tried helped.</p>
+      <h2>Simulator win rate since honest search</h2>
+      <p class="lead">Ironclad A0, one point per change that held up; the line stays flat until the next change replaced it. <strong>Test seeds</strong> are the 500 fixed seeds used to choose between changes, so they run a little optimistic. <strong>Fresh seeds</strong> are 1,000 seeds never used before, fixed in writing before the run; those are the project's official numbers for the simulator. Shaded spans are periods of little or no progress.</p>
       <div class="panel">
         <div class="legend" aria-hidden="true">
           <span><i class="l-line"></i>Test seeds (500)</span>
           <span><i class="l-sq"></i>Fresh seeds (1,000, pre-registered)</span>
           <span><i class="l-band"></i>Stuck</span>
         </div>
-        <div id="chart" role="img" aria-label="Step chart of win rate from November 8 to December 21, 2026: 1.2% to 46% by November 23, 51% by December 2 and 47% on fresh seeds, flat until the rebuild, then 63% on December 12, and on fresh seeds 67.1% on December 14 and 92.0% on December 21."></div>
+        <div id="chart" role="img" aria-label="Step chart of simulator win rate from November 8 to December 21, 2026: 1.2% to 46% by November 23, 51% by December 2 and 47% on fresh seeds, flat until the rebuild, then 63% on December 12, and on fresh seeds 67.1% on December 14 and 92.0% on December 21."></div>
         <details>
           <summary>Show the numbers as a table</summary>
           <div class="table-scroll"><table class="data" id="chartTable"><thead><tr><th>Date</th><th>Seeds</th><th class="num">Win rate</th><th>What changed</th></tr></thead><tbody></tbody></table></div>
@@ -164,14 +168,14 @@
         <p>PPO playing the real game through Communication Mod, warm-started by behaviour cloning.</p>
       </div>
       <ol class="tl">
-        <li class="step"><span class="when">May 12</span><span class="kind k-step">Start</span>
+        <li class="step"><span class="when">May 12</span><span class="kind k-step">First results</span>
           <h4>Behaviour-cloning baseline and parallel PPO</h4>
           <p>Rollout workers play the live game and a separate trainer updates the policy, with action masking and reward shaping.</p>
-          <p class="src"><a href="experiments/001_bc_baseline.md">001</a> &middot; <a href="experiments/002_parallel_ppo.md">002</a> &middot; <a href="experiments/003_fixed_seed_eval.md">003</a></p></li>
+          <p class="src"><a href="experiments/001_bc_baseline.html">001</a> &middot; <a href="experiments/002_parallel_ppo.html">002</a> &middot; <a href="experiments/003_fixed_seed_eval.html">003</a></p></li>
         <li class="step"><span class="when">May 14&ndash;27</span><span class="kind k-step">Training</span>
           <h4>2,500 &rarr; 19,400 PPO games</h4>
           <p>Boss reward shaping, a bigger network and an HP-urgency heal reward. Best result: 38% boss win rate in fights, 20% of runs reaching Act 2.</p>
-          <p class="src"><a href="experiments/004_long_ppo_eval.md">004</a>&ndash;<a href="experiments/008_ppo_19k_hp_urgency.md">008</a></p></li>
+          <p class="src"><a href="experiments/004_long_ppo_eval.html">004</a>&ndash;<a href="experiments/008_ppo_19k_hp_urgency.html">008</a></p></li>
         <li class="stuck"><span class="when">Late May &ndash; Jun 9</span><span class="kind k-stuck">Stuck</span>
           <h4>Plateau at floor ~14.7, <span class="num-hl">0 wins in ~21,700 games</span></h4>
           <p>The live game ran at about 90 games an hour, far too slow for RL to learn a full run.</p></li>
@@ -179,7 +183,7 @@
 
       <div class="era">
         <h3>2. The simulator: June 2026</h3>
-        <p>Moved to <code>sts_lightspeed</code>, a headless C++ copy of the game, about 190&times; faster.</p>
+        <p>Moved to <code>sts_lightspeed</code>, a C++ simulator of the game that runs without graphics, about 190&times; faster.</p>
       </div>
       <ol class="tl">
         <li class="call"><span class="when">Jun 10</span><span class="kind k-call">Decision</span>
@@ -187,12 +191,12 @@
           <p>~17,000 games an hour on the simulator. The live game stays only as a final check.</p></li>
         <li class="win"><span class="when">Jun 10&ndash;14</span><span class="kind k-win">Breakthrough</span>
           <h4>Combat was the wall: first wins ever (3/48)</h4>
-          <p>Thirteen variants, each changing one thing. Playing fights with a 1-ply search took average floor from 14.7 to 26.4.</p>
-          <p class="src"><a href="experiments/009_simulator_variants.md">009</a></p></li>
+          <p>Thirteen variants, each changing one thing. Playing fights with a 1-ply search took average floor from 14.7 to 26.4, and cleaning up the deck on top of it gave the first 3 wins. This search still read the game's seed.</p>
+          <p class="src"><a href="experiments/009_simulator_variants.html">009</a></p></li>
         <li class="step"><span class="when">Jun 15 &amp; 17</span><span class="kind k-step">Milestone</span>
           <h4>mainline_v2 (7/150) and mainline_v3 (9/150, 6%)</h4>
           <p>Deck hygiene, a card-role scorer and smarter upgrades stacked on search combat.</p>
-          <p class="src"><a href="experiments/010_first_winning_agent.md">010</a> &middot; <a href="experiments/011_tempo_targeted_smithing.md">011</a></p></li>
+          <p class="src"><a href="experiments/010_first_winning_agent.html">010</a> &middot; <a href="experiments/011_tempo_targeted_smithing.html">011</a></p></li>
         <li class="step"><span class="when">July</span><span class="kind k-step">Infra</span>
           <h4>Cloud VM retired; everything moves to one laptop</h4>
           <p>From here on, all training and testing runs on a single laptop with an 8 GB GPU.</p></li>
@@ -206,19 +210,19 @@
         <li class="setback"><span class="when">Nov 6</span><span class="kind k-setback">Setback</span>
           <h4>The search had been reading the seed</h4>
           <p>Its look-ahead replayed the true game seed, so it knew future draws, enemy moves and rewards. We rebuilt it to sample hidden information instead. The honest agent fell to <span class="num-hl">1 win in 150</span>, and the old 9 wins became "clairvoyant" reference numbers.</p>
-          <p class="src"><a href="experiments/014_honest_search.md">014</a></p></li>
+          <p class="src"><a href="experiments/014_honest_search.html">014</a></p></li>
         <li class="win"><span class="when">Nov 6</span><span class="kind k-win">Breakthrough</span>
           <h4>Native C++ search: 64 sampled worlds per move</h4>
           <p>Batched rollouts about 37&times; faster per rollout. Honest wins went from 1 to 6 per 150 seeds (7 on the holdout set).</p>
-          <p class="src"><a href="experiments/015_cpp_search.md">015</a></p></li>
+          <p class="src"><a href="experiments/015_cpp_search.html">015</a></p></li>
         <li class="stuck"><span class="when">Nov 7&ndash;8</span><span class="kind k-stuck">Stuck</span>
           <h4>Higher floors, same ~4% wins</h4>
-          <p>Searching card rewards and rest sites raised average floor from 24.6 to 29.3, but wins stayed flat or fell. Learned value and prior shortcuts lost 1&ndash;4 floors. A small local language model tried as a decision-maker did worse than the baseline and was dropped.</p>
-          <p class="src"><a href="experiments/016_phase3_step1_2.md">016</a></p></li>
+          <p>Searching card rewards and rest sites raised average floor from 26.7 to 29.3 on the holdout seeds, but wins stayed flat or fell. Learned value and prior shortcuts lost 1&ndash;4 floors. A small local language model tried as a decision-maker did worse than the baseline and was dropped.</p>
+          <p class="src"><a href="experiments/016_phase3_step1_2.html">016</a></p></li>
         <li class="call"><span class="when">Nov 8</span><span class="kind k-call">Decision</span>
           <h4>Stop chasing floor; measure wins on 500 seeds; learn the out-of-combat choices</h4>
-          <p>Floor was the wrong target, and 150 seeds couldn't detect a real 3-point gain. Every change is now judged on wins over 500 test seeds (1.2% for search alone).</p>
-          <p class="src"><a href="2026-11-08-deep-dive.md">Deep dive</a></p></li>
+          <p>Floor was the wrong target, and 150 seeds couldn't detect a real 3-point gain. Every change is now judged on wins over 500 test seeds (1.2% for search with hand-written rules).</p>
+          <p class="src"><a href="2026-11-08-deep-dive.html">Deep dive</a></p></li>
       </ol>
 
       <div class="era">
@@ -229,13 +233,13 @@
         <li class="win"><span class="when">Nov 8, 11:40 PM &ndash; Nov 9</span><span class="kind k-win">Breakthrough</span>
           <h4>First RL policy: 1.2% &rarr; 5.6%, then 10.2%</h4>
           <p>Letting the scorer see the map and paying a bonus for each act boss beaten doubled the first policy's wins.</p>
-          <p class="src"><a href="experiments/017_rl_out_of_combat.md">017</a> &middot; <a href="experiments/018_rl_round3.md">018</a></p></li>
+          <p class="src"><a href="experiments/017_rl_out_of_combat.html">017</a> &middot; <a href="experiments/018_rl_round3.html">018</a></p></li>
         <li class="win"><span class="when">Nov 10&ndash;14</span><span class="kind k-win">Breakthrough</span>
           <h4>16% &rarr; 25% &rarr; 36% in five days</h4>
           <p>Longer training, then a learned critic (round 5, 24.6%), then more rounds. The fastest stretch of the project.</p></li>
         <li class="win"><span class="when">Nov 15</span><span class="kind k-win">Breakthrough</span>
           <h4>Price potions in combat search: 38%</h4>
-          <p>Search had treated potions as free and wasted them. Charging 10 HP per potion used: 38.3% on 1,000 seeds (p = 0.044).</p></li>
+          <p>Search had treated potions as free and wasted them. Charging 10 HP per potion used: 38.3% on 1,000 test seeds (p = 0.044).</p></li>
         <li class="stuck"><span class="when">Nov 16&ndash;20</span><span class="kind k-stuck">Stuck</span>
           <h4>Around 40%</h4>
           <p>Deck-policy rounds 6&ndash;10, ensembles and potion-saving rules all tied.</p></li>
@@ -244,13 +248,13 @@
           <p>The agent learns from its own play and search, not by copying people.</p></li>
         <li class="win"><span class="when">Nov 21&ndash;23</span><span class="kind k-win">Breakthrough</span>
           <h4>Combat net trained on the search's own choices: 43%, then 46.6%</h4>
-          <p>A combat network that imitates honest search guides the search and plays out its look-aheads (42.5% on 1,000 seeds, p = 0.023). Retraining the deck policy under the new combat gave 46.6% (p = 0.027).</p></li>
+          <p>A combat network that imitates honest search guides the search and plays out its look-aheads (42.5% on 1,000 test seeds, p = 0.023). Retraining the deck policy under the new combat gave 46.6% (p = 0.027).</p></li>
 
       </ol>
 
       <div class="era">
         <h3>5. The ~50% wall: Nov 23 &ndash; Dec 9</h3>
-        <p>Seventeen days of small ideas and careful tests. The confirmed win rate went from 46.6% to 47.1%.</p>
+        <p>Seventeen days of small ideas and careful tests. On the same 1,000 fresh seeds, the confirmed agent went from 43.9% to 47.1%.</p>
       </div>
       <ol class="tl">
         <li class="stuck"><span class="when">Nov 25&ndash;26</span><span class="kind k-stuck">Stuck</span>
@@ -259,45 +263,45 @@
         <li class="call"><span class="when">Nov 30</span><span class="kind k-call">Decision</span>
           <h4>New rule: stack small wins, confirm weekly</h4>
           <p>Cheap changes go in after a paired test shows no harm. Big changes need a pre-registered fresh-seed test at p &lt; 0.05. Every Monday, 1,000 fresh seeds compare the current stack with the last confirmed agent. A long-horizon boss-fight discount (&gamma; = 0.99) went in under this rule.</p>
-          <p class="src"><a href="experiments/ADOPTION_RULE.md">Adoption rule</a></p></li>
+          <p class="src"><a href="experiments/ADOPTION_RULE.html">Adoption rule</a></p></li>
         <li class="win"><span class="when">Dec 1</span><span class="kind k-win">Milestone</span>
-          <h4>First unbiased number: 47.1% on 1,000 never-used seeds</h4>
+          <h4>First number on never-used seeds: 47.1% of 1,000</h4>
           <p>Two-step look-ahead scored higher (49.5%) but not significantly (p = 0.16), so it wasn't adopted.</p></li>
         <li class="stuck"><span class="when">Dec 1&ndash;4</span><span class="kind k-stuck">Stuck</span>
           <h4>Honest tree search for bosses failed four gates</h4>
           <p>It kept burning potions. The cause was uneven visits at the root picking lucky moves (a winner's curse). Once fixed, it won more boss fights but fewer full runs (244 vs 257 of 500): it spent HP and potions later fights needed.</p>
-          <p class="src"><a href="experiments/mcts_debug_2026-12-02.md">MCTS debug</a></p></li>
+          <p class="src"><a href="experiments/mcts_debug_2026-12-02.html">MCTS debug</a></p></li>
         <li class="win"><span class="when">Dec 2, 4:46 PM</span><span class="kind k-win">Milestone</span>
           <h4>Round 15 deck policy: 51.4%, the first time past 50%</h4>
           <p>257/500 test seeds. Rounds 16 and 17 scored 257 and 253: deck PPO had saturated.</p></li>
         <li class="call"><span class="when">Dec 5</span><span class="kind k-call">Decision</span>
           <h4>A better test for combat changes</h4>
-          <p>Three changes had passed a boss-fight-only test but lost on full runs. A new test plays each run normally up to the Act 2 boss, then switches setting and scores whole runs. It matched full-run results 3 of 3 times; the old test was wrong 3 of 3.</p>
-          <p class="src"><a href="experiments/loss_breakdown_2026-12-06.md">Loss breakdown</a></p></li>
+          <p>Three changes had passed a boss-fight-only test but showed no gain on full runs. A new test plays each run normally up to the Act 2 boss, then switches setting and scores whole runs. It matched full-run results 3 of 3 times; the old test was wrong 3 of 3.</p>
+          <p class="src"><a href="experiments/loss_breakdown_2026-12-06.html">Loss breakdown</a></p></li>
         <li class="stuck"><span class="when">Dec 6&ndash;9</span><span class="kind k-stuck">Stuck</span>
           <h4>Three more ideas miss</h4>
           <p>Noise-aware search (a wash over two tests), an RL-trained boss prior (58 vs 62), and act-level deck RL (significantly worse, 227 vs 257). Bosses caused 60% of losses.</p>
-          <p class="src"><a href="experiments/next_directions_2026-12-06.md">Plan</a> &middot; <a href="experiments/act_paired_rl_2026-12-08.md">Act-level RL</a></p></li>
+          <p class="src"><a href="experiments/next_directions_2026-12-06.html">Plan</a> &middot; <a href="experiments/act_paired_rl_2026-12-08.html">Act-level RL</a></p></li>
         <li class="step"><span class="when">Dec 8</span><span class="kind k-step">Weekly check</span>
           <h4>Confirmed at 47.1% on fresh seeds</h4>
-          <p>The stack beat the last confirmed agent, 471 to 439 of 1,000.</p></li>
+          <p>The stack won 471 of 1,000 and the last confirmed agent won 439 (p = 0.085). That older agent had won 471 on the December 1 seeds, so the matching 47.1% is a coincidence.</p></li>
       </ol>
 
       <div class="era">
-        <h3>6. Rebuild for scale: Dec 9&ndash;14</h3>
+        <h3>6. Rebuild for scale: Dec 9&ndash;28</h3>
         <p>Stop tweaking; change how fast the agent can learn.</p>
       </div>
       <ol class="tl">
         <li class="call"><span class="when">Dec 9, 11:34 PM</span><span class="kind k-call">Decision</span>
           <h4>Compare with modern RL, then rebuild</h4>
           <p>Public agents reporting 90%+ at the hardest setting (for example <a href="https://sts-apotheosis.github.io/report-001.html">Apotheosis</a> and <a href="https://8e9f.github.io/amber_eye/">Amber Eye</a>) use one network trained on many millions of decisions. We had ~280k runs, three separate networks, and spent ~490 CPU-seconds of search on every run. The plan: a fast vectorized simulator, one transformer for every decision, self-play at scale, then search on top.</p>
-          <p class="src"><a href="experiments/rl_gap_facts_2026-12-10.md">Gap facts</a> &middot; <a href="experiments/rl_scaleup_plan_2026-12-10.md">Scale-up plan</a></p></li>
+          <p class="src"><a href="experiments/rl_gap_facts_2026-12-10.html">Gap facts</a> &middot; <a href="experiments/rl_scaleup_plan_2026-12-10.html">Scale-up plan</a></p></li>
         <li class="win"><span class="when">Dec 10, early</span><span class="kind k-win">Built</span>
           <h4>Vectorized simulator: ~15,000 decisions a second on the laptop GPU</h4>
-          <p>Hundreds of games run in lockstep with a 5.6M-parameter transformer. Each game is described as honest tokens: the draw pile is an unordered set, so the agent can't learn the draw order. Matched the old stack on 6,089 of 6,089 steps.</p></li>
+          <p>Hundreds of games run in lockstep with a 5.6M-parameter transformer. That speed is for play only; with training it is about 1,400 a second. Each game is described as honest tokens: the draw pile is an unordered set, so the agent can't learn the draw order. Matched the old simulator setup (not the real game) on 6,089 of 6,089 steps.</p></li>
         <li class="setback"><span class="when">Dec 10, 4 PM</span><span class="kind k-setback">Setback</span>
           <h4>From-scratch PPO stalled at 0 wins</h4>
-          <p>Warm-starting by imitating our own search games (no human data) gave a net that wins <span class="num-hl">14.8% with no search at all</span>. The old combat net alone won 3%.</p></li>
+          <p>Warm-starting by imitating our own search games (no human data) gave a net that wins <span class="num-hl">14.8% with no search at all</span>. The old combat net alone won 3 of 100 games.</p></li>
         <li class="setback"><span class="when">Dec 10, 10 PM</span><span class="kind k-setback">Setback</span>
           <h4>PPO forgot everything: 74 &rarr; 0 wins</h4>
           <p>A badly calibrated value head pushed the shared network off course. The fix was a lower learning rate, 30 critic-only warm-up steps, and a pull back toward the warm-start policy. Relaunched at 10:25 PM.</p></li>
@@ -306,7 +310,7 @@
           <p>Checkpoints are now kept every 100 iterations, after one overwrite lost an early peak.</p></li>
         <li class="win"><span class="when">Dec 11, 10 PM</span><span class="kind k-win">Breakthrough</span>
           <h4>Search on top of the new net: 52%</h4>
-          <p>Top 4 moves &times; 8 sampled worlds, each played out to the end of the fight by the net, with potions priced in. 104/200 practice seeds, at ~28 s a game on the GPU instead of ~490 CPU-seconds.</p></li>
+          <p>Top 4 moves &times; 8 sampled worlds, each played out to the end of the fight by the net, with potions priced in. 104/200 practice seeds, at about one game every 28 s on the GPU (32 side by side) instead of ~490 CPU-seconds.</p></li>
         <li class="win"><span class="when">Dec 12, 6:39 AM</span><span class="kind k-win">Breakthrough</span>
           <h4>63.0% on the test seeds, vs 51.4%</h4>
           <p>315 vs 257 of 500 (p = 0.00003). The wall was broken, pending a fresh-seed confirmation.</p></li>
@@ -316,7 +320,7 @@
         <li class="win"><span class="when">Dec 13, 1:26 AM</span><span class="kind k-win">Confirmed</span>
           <h4>63.4% on 1,000 fresh seeds, vs 48.8% for the old agent</h4>
           <p>634 vs 488, p = 2.6 &times; 10<sup>&minus;13</sup>. The rebuilt agent became the confirmed mainline.</p>
-          <p class="src"><a href="experiments/ADOPTION_RULE.md">Result log</a></p></li>
+          <p class="src"><a href="experiments/ADOPTION_RULE.html">Result log</a></p></li>
         <li class="step"><span class="when">Dec 13, 4 PM</span><span class="kind k-step">Progress</span>
           <h4>The net alone passes its plateau: 41% with no search</h4>
           <p>Up from a 31&ndash;35% plateau. Practice evaluations moved to the CPU so they stop fighting training for the GPU.</p></li>
@@ -324,12 +328,16 @@
           <h4>Weekly check: 67.1% on 1,000 fresh seeds</h4>
           <p>The newest training checkpoint with the same search beat last week's agent, 671 to 603 (p = 0.00006), and became the confirmed agent. On practice seeds, the net alone, without search, has reached 47%.</p></li>
         <li class="win"><span class="when">Dec 21, 7:09 PM</span><span class="kind k-win">Confirmed</span>
-          <h4>Weekly check: 92.0% on 1,000 fresh seeds</h4>
-          <p>A newer training checkpoint with the same search beat the Dec 14 agent, 920 to 676 (p = 5.0&times;10<sup>&minus;50</sup>), and is now the confirmed agent.</p>
-          <p class="src"><a href="experiments/ADOPTION_RULE.md">Result log</a></p></li>
+          <h4>Weekly check: 92.0% on 1,000 fresh seeds in the simulator</h4>
+          <p>A checkpoint from a newer training run, with the same search, beat the Dec 14 agent, 920 to 676 (p = 5.0&times;10<sup>&minus;50</sup>), and is now the confirmed agent.</p>
+          <p class="src"><a href="experiments/ADOPTION_RULE.html">Result log</a></p></li>
+        <li class="setback"><span class="when">Dec 28</span><span class="kind k-setback">Setback</span>
+          <h4>The simulator gets some of the game's rules wrong</h4>
+          <p>A check against the real game's rules found differences that help the agent and others that hurt it. Their effect on the win rate hasn't been measured, so every win rate since June is a simulator result only. A corrected simulator figure will follow.</p>
+          <p class="src"><a href="index.html#known-differences">Known differences</a></p></li>
         <li class="call"><span class="when">Next</span><span class="kind k-call">Plan</span>
-          <h4>Search as teacher during training</h4>
-          <p>Use the honest search as a teacher on a share of fight moves during self-play (expert iteration), then a larger network. After Ironclad A0: ascensions, other characters, and the Heart.</p></li>
+          <h4>Correct the simulator's rules, then retrain and measure again</h4>
+          <p>Fix the <a href="index.html#known-differences">known rule differences</a> and test the December 21 agent again, unchanged, on 1,000 fresh seeds. That gives the corrected simulator figure. Then retrain on the corrected simulator and measure again. After that: Ironclad ascensions, other characters, and the Heart.</p></li>
       </ol>
     </section>
 
@@ -337,8 +345,8 @@
       <h2>What the stuck weeks taught</h2>
       <div class="lessons">
         <div class="panel"><h3>Measure the thing you want</h3><p>Average floor rose for weeks while wins stayed flat. Wins on 500+ seeds, and fresh seeds for the final word, kept us honest.</p></div>
-        <div class="panel"><h3>Fight-only tests lie</h3><p>Three combat changes won boss fights but lost whole runs because they spent HP and potions the next fight needed. Test on whole runs.</p></div>
-        <div class="panel"><h3>Tweaks saturate; scale doesn't (yet)</h3><p>Seventeen days of careful small ideas moved the confirmed rate half a point. Making learning ~100&times; cheaper moved the win rate by 16 points in four days.</p></div>
+        <div class="panel"><h3>Fight-only tests lie</h3><p>Three combat changes passed a boss-fight test but showed no gain in whole runs. One of them, tree search, spent HP and potions that later fights needed. Test on whole runs.</p></div>
+        <div class="panel"><h3>Tweaks saturate; scale doesn't (yet)</h3><p>Seventeen days of careful small ideas added about 3 points (43.9% to 47.1% on the same fresh seeds). Making learning ~100&times; cheaper added about 15 points in four days (48.8% to 63.4%, also on the same seeds), and the agent has since reached 92.0% in the simulator.</p></div>
         <div class="panel"><h3>Save often, pre-register always</h3><p>A restart, an overwritten checkpoint and a collision on the GPU each cost hours. Incremental saves and written-down test plans made every result survive them.</p></div>
       </div>
     </section>
@@ -351,7 +359,7 @@
   <div class="tip" id="tip" role="status" aria-live="polite"></div>
   <script>
     const POINTS = [
-      { d: "2026-11-08T12:17", v: 1.2,  s: "test", note: "Honest search alone, no learned policy" },
+      { d: "2026-11-08T12:17", v: 1.2,  s: "test", note: "Honest search with hand-written rules, before the RL policies" },
       { d: "2026-11-08T23:40", v: 5.6,  s: "test", note: "First RL out-of-combat policy" },
       { d: "2026-11-09", v: 10.2, s: "test", note: "RL policy sees the map and gets a boss-kill bonus (round 3)" },
       { d: "2026-11-10", v: 16.2, s: "test", note: "Longer RL training (round 3d)" },

@@ -1,5 +1,7 @@
 # 018 RL Round 3: Visible-Map Features + Boss-Kill Bonus
 
+> **Note, 2026-12-28:** every win rate on this page is a simulator result, not a real-game win rate. The simulator has [known differences from the real game](https://justinochan.github.io/AscensionAI/#known-differences).
+
 **Dates:** 2026-11-09 → 2026-11-10
 **Status:** gate passed, holdout confirmed. **Win rate roughly doubled over 017.**
 

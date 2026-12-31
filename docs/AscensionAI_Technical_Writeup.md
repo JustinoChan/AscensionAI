@@ -1,5 +1,7 @@
 # AscensionAI Technical Writeup
 
+> **Note, December 2026:** this page describes the original live-game version (May and June 2026). The current agent runs on a headless simulator, where it won 92.0% of runs on 1,000 fresh seeds. That is not a real-game win rate: the simulator has [known differences from the real game](https://justinochan.github.io/AscensionAI/#known-differences). See the [timeline](https://justinochan.github.io/AscensionAI/timeline.html) and the [result log](experiments/ADOPTION_RULE.md).
+
 **Version:** 0.8.1
 **Document Date:** 2026-06-04
 **Author:** JustinoChan

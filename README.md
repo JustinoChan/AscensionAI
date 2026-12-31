@@ -1,34 +1,86 @@
 # AscensionAI
 
-AscensionAI is a distributed reinforcement-learning system for **Slay the Spire**, combining heuristic behavior cloning, PPO fine-tuning, action masking, supervised warm starts, parallel rollout workers, process supervision, and deterministic fixed-seed evaluation.
+AscensionAI is a reinforcement-learning agent that plays **Slay the Spire**, a deck-building card game. In a C++ simulator of the game, it won **92.0% of full runs (920 of 1,000 fresh seeds, December 21, 2026)**, up from about 1% in early November.
 
-The project is built as an ML systems portfolio piece: it shows how to wrap a live desktop game in a reproducible training loop, keep multiple rollout processes healthy, reject stale data, evaluate policies on controlled seeds, and turn raw training logs into inspectable public artifacts.
+**This is a simulator result, not a win rate for the real game.** The simulator gets some of the game's rules wrong, some in the agent's favor and some against it, and the size of the effect hasn't been measured. A corrected simulator figure will follow. See [Known Differences From The Real Game](#known-differences-from-the-real-game).
 
-**Current result (December 21, 2026):** the agent wins **92.0% of runs (920 of 1,000 fresh seeds)** as Ironclad on Ascension 0, up from about 1% in early November. It is one transformer trained by self-play on a headless C++ simulator, with a search on top that samples hidden information instead of reading the seed. See the [timeline](https://justinochan.github.io/AscensionAI/timeline.html) and the [result log](docs/experiments/ADOPTION_RULE.md).
+A seed fixes a run's random events, so fresh seeds are runs the agent has never seen. It plays Ironclad, one of the four characters, at Ascension 0, the base difficulty. A win means beating the Act 3 boss. The current agent hasn't been tested in the real game yet.
 
-The architecture, setup and commands below cover the original live-game pipeline, where the project started.
+**[Timeline](https://justinochan.github.io/AscensionAI/timeline.html)** · [Project site](https://justinochan.github.io/AscensionAI/) · [Result log](docs/experiments/ADOPTION_RULE.md) · [Current agent's code](https://github.com/JustinoChan/AscensionAI/tree/claude/project-thread-p8o8l7/sim)
 
-![AscensionAI architecture](docs/assets/architecture.svg)
+| 2026 | Agent | Win rate in the simulator | Tested on |
+|---|---|---:|---|
+| Nov 8 | Search in fights, with older small networks and hand-written rules | 1.2% | 500 test seeds |
+| Dec 8 | Learned deck policy, combat network and search | 47.1% | 1,000 fresh seeds |
+| Dec 13 | Rebuilt: one transformer with search | 63.4% | 1,000 fresh seeds |
+| Dec 14 | Newer training checkpoint, same search | 67.1% | 1,000 fresh seeds |
+| Dec 21 | Checkpoint from a newer training run, same search | **92.0%** | 1,000 fresh seeds |
 
-## Review First
+## How The Current Agent Works
 
-| Artifact | Why it matters |
+- **One network for every decision.** A transformer chooses card plays, potions, paths, rewards, shops and events.
+- **Learning by playing.** It plays hundreds of games at once on one laptop GPU, in a fast version of the [`sts_lightspeed`](https://github.com/gamerpuppy/sts_lightspeed) C++ simulator, and improves with PPO, a standard reinforcement-learning method. It started from games played by the project's own earlier search agent, with no human play data.
+- **Search in fights.** The network's top 4 moves are each tried in 8 sampled worlds, which are 8 guesses at what the player can't see. The network plays each one out to the end of the fight. Playing 32 games side by side, it finishes about one game every 30 seconds.
+- **No peeking.** The search samples what a player can't see, such as draw order and enemy rolls. It never reads the game's seed. One known gap is the Runic Dome relic, listed under [Known Differences](#known-differences-from-the-real-game). Older results that read the seed are labelled "clairvoyant" and don't count.
+- **Tested on unseen seeds.** Each weekly check fixes 1,000 unused seeds and the pass rule in writing before it runs. On December 21 the new checkpoint won 920 games and the previous agent won 676 on the same seeds, a gap far too large to be chance (exact McNemar p = 5.0e-50).
+
+This agent's code is in [`sim/` on the development branch](https://github.com/JustinoChan/AscensionAI/tree/claude/project-thread-p8o8l7/sim). Start with `p1_model.py` (network), `p1_ppo.py` (training), `p2_search.py` (search) and `sts_vec/vecenv.cpp` (fast simulator); the README in that folder covers the older agents. `main` holds the original live-game pipeline described further down. The trained network is not in the repository.
+
+## Known Differences From The Real Game
+
+A check of the simulator against the real game's rules on December 28, 2026 found these differences, and there may be others. The simulator results in this repo were measured with them in place. How much they change the win rate hasn't been measured, so there is no corrected figure yet. Agents compared on the same seeds also played under the same rules, so those comparisons still hold inside the simulator.
+
+**In the agent's favor:**
+
+- The Awakened One boss doesn't get stronger when Power cards are played.
+- If the Awakened One's last helper dies while the boss is reviving, the fight counts as won. In the real game the boss comes back for a second round. It is one of three possible final bosses, so this can end a run as a win too early.
+- The Darklings' Chomp attack hits once instead of twice.
+- Blood Potion heals 40% of max HP in a fight instead of 20%.
+- Two events, Hypnotizing Colored Mushrooms and Mysterious Sphere, give 99 gold that the real game doesn't.
+- With the Runic Dome relic, the agent still sees the enemy moves that the relic should hide.
+
+**Against the agent:**
+
+- About 7% of relic drops and 7% of potion drops do nothing.
+- The Champ boss gains 3 Strength from its Gloat move instead of 2.
+- Some cards cost too much energy: Rage and Trip cost 1 instead of 0, and upgraded Infernal Blade costs 1 instead of 0.
+
+**No effect on these results, which are all at Ascension 0:**
+
+- Ascension 20 can't be won yet, because the second final boss never starts.
+
+## Where To Look
+
+| Page | What it shows |
 |---|---|
-| [GitHub Pages landing page](https://justinochan.github.io/AscensionAI/) | Welcome page for the public project site. |
-| [Static dashboard](https://justinochan.github.io/AscensionAI/dashboard/) | Hostable results viewer for BC, PPO, and fixed-seed metrics. |
-| [Scripts reference](https://justinochan.github.io/AscensionAI/scripts.html) | Explains what each launcher, training, evaluation, environment, and analysis script does. |
-| [Docs hub](https://justinochan.github.io/AscensionAI/docs.html) | Central navigation for architecture, reports, writeups, assets, and portfolio framing. |
-| [Experiment reports](https://justinochan.github.io/AscensionAI/experiments/) | Reproducible summaries for BC baseline, parallel PPO, and fixed-seed evaluation. |
-| [Architecture doc](https://justinochan.github.io/AscensionAI/architecture) | Explains the trainer/worker/checkpoint topology and reliability story. |
-| [Technical writeup](https://justinochan.github.io/AscensionAI/AscensionAI_Technical_Writeup) | Deeper implementation notes on observations, actions, rewards, PPO, and limitations. |
-| [Portfolio page](https://justinochan.github.io/AscensionAI/portfolio) | Screenshot-rich project page for recruiters and hiring managers. |
-| [Public demo assets](https://justinochan.github.io/AscensionAI/demo_assets) | Diagrams, dashboard, plot snapshot, and public-safe visual assets. |
-| [Resume framing](https://justinochan.github.io/AscensionAI/resume_portfolio) | Concise portfolio description and resume-ready bullets. |
+| [Timeline](https://justinochan.github.io/AscensionAI/timeline.html) | Every dated step from 0 wins in the real game to 92.0% in the simulator, including the weeks it was stuck |
+| [Experiment reports](https://justinochan.github.io/AscensionAI/experiments/) | A report for each stage, with the numbers behind it |
+| [Result log](docs/experiments/ADOPTION_RULE.md) | The rule for adopting a change, and every confirmed result |
+| [Scale-up plan](docs/experiments/rl_scaleup_plan_2026-12-10.md) | Design of the rebuilt agent |
+| [Results dashboard](https://justinochan.github.io/AscensionAI/dashboard/) | Current headline, simulator runs, and live-game training charts |
+| [Project summary](https://justinochan.github.io/AscensionAI/portfolio.html) | One page on what the project does and what was hard |
 
-## Engineering Highlights
+For the live-game version: [architecture](https://justinochan.github.io/AscensionAI/architecture.html), [technical writeup](https://justinochan.github.io/AscensionAI/AscensionAI_Technical_Writeup.html), [scripts guide](https://justinochan.github.io/AscensionAI/scripts.html) and [demo assets](https://justinochan.github.io/AscensionAI/demo_assets.html).
+
+## Planned Changes
+
+| Priority | Change | What it involves |
+|---|---|---|
+| **Next** | Correct the simulator | Fix the [known rule differences](#known-differences-from-the-real-game) and test the current agent again, unchanged. Then retrain it on the corrected simulator and measure again |
+| **Later** | Ironclad ascensions | Add the ascension level to what the agent sees, and train from low to high ascensions |
+| **Later** | Silent, Defect and Watcher | Add their class logic to the simulator, test it against the real game, then train from the Ironclad agent |
+| **Later** | Act 4 and the Heart | Add the optional fourth act and its boss, then check the results in the real game |
+
+## The Original Live-Game Pipeline
+
+The project began in November 2025 by playing the real game, through mods that let Python control it. Everything from here to the credits covers that version, which is the code on `main`. It combines behavior cloning, PPO fine-tuning, action masking, parallel rollout workers, process supervision, and fixed-seed evaluation. It never won a full run; the first wins came in June on the simulator, with a search that read the seed.
+
+![AscensionAI live-game architecture](docs/assets/architecture.svg)
+
+### Engineering Highlights
 
 - **134-action masked discrete action space** covering card plays, potion use, choices, map/event decisions, proceed/leave, and no-op recovery.
-- **585-dimensional observation encoder** with player state, hand cards, monster identity/intent/powers (19 per monster), relics, potions, deck profile, and map lookahead.
+- **717-dimensional observation encoder** with player state, hand cards, monster identity/intent/powers (19 per monster), relics, potions, deck profile, map lookahead, and how many of each of 132 card types are in the deck.
 - **Behavior cloning warm start** from a full-game heuristic, with resumable demo collection and supervised validation metrics.
 - **PPO fine-tuning** with GAE, clipped objective, entropy control, target-KL early stopping, and optional BC anchor loss.
 - **Parallel rollout collection** through multiple live Slay the Spire processes writing checkpoint-tagged `.npz` trajectories.
@@ -37,7 +89,7 @@ The architecture, setup and commands below cover the original live-game pipeline
 - **Deterministic seed-set evaluation** comparing heuristic, BC, and PPO policies on the same seed list.
 - **Log-driven analysis** through CSV metrics, training plots, experiment reports, and a static dashboard.
 
-## Live-Game Results (May 2026)
+### Live-Game Results (May 2026)
 
 These numbers are from before the move to the simulator. Raw logs, rollout files, and model checkpoints stay out of git. Public experiment reports are in the [experiment registry](https://justinochan.github.io/AscensionAI/experiments/index.json).
 
@@ -46,7 +98,7 @@ These numbers are from before the move to the simulator. Raw logs, rollout files
 | BC supervised samples | 86,297 |
 | BC final validation accuracy | 84.948% |
 | Network architecture | (512, 256, 256) GELU, ~504K params |
-| Observation vector | 585 dims (expanded from 530) |
+| Observation vector | 585 dims (expanded from 530; now 717) |
 | Monster power slots | 19 per monster (11 new STS1-verified powers) |
 | Parallel PPO rollout games | 19,400+ |
 | PPO update batches | 2,410+ |
@@ -61,7 +113,7 @@ These numbers are from before the move to the simulator. Raw logs, rollout files
 
 ![Training plot snapshot](docs/assets/training_plot.png)
 
-## System At A Glance
+### System At A Glance
 
 ```
 Slay the Spire instances
@@ -74,39 +126,27 @@ Slay the Spire instances
     -> eval_model.py fixed-seed comparisons
 ```
 
-The strongest part of the live-game version is the complete training and evaluation system. The network was upgraded from (256, 256) Tanh to (512, 256, 256) GELU via warm transfer, doubling representational capacity without losing learned behavior. The Act 1 boss was the primary bottleneck: the agent beat the boss 38% of the time in eval but only 20% of games reached Act 2. The best single training run reached floor 50 (Act 3). The live-game version never recorded a full victory; the first wins came in June on the simulator.
+The strongest part of the live-game version is the complete training and evaluation system. The network was upgraded from (256, 256) Tanh to (512, 256, 256) GELU via warm transfer, doubling representational capacity without losing learned behavior. The Act 1 boss was the primary bottleneck: the agent beat the boss 38% of the time in eval but only 20% of games reached Act 2. The best single training run reached floor 50 (Act 3). The live-game version never recorded a full victory; the first wins came in June on the simulator, with a search that read the seed.
 
 Last live-game changes: added HP-urgency-scaled rest-site heal reward to fix the agent choosing upgrades over healing at critical HP (e.g. 23 HP before Act 1 boss). Heal reward scales with `(1 - hp_before/max_hp)` so healing at 25% HP gives ~0.45 reward (beats the 0.30 upgrade reward) while healing at 75% HP gives ~0.15 (upgrade wins). The 200-game eval at 19,400+ training games shows boss win rate jumped from 21.7% to 38.1%, with 8 runs reaching floor 30+ including two Act 3 runs (floors 42 and 46). Earlier changes included 585-d observation expansion with 19 monster power slots, upgrade reward (+0.30), and boss-specific reward shaping.
 
-## Planned Changes
-
-| Priority | Change | What it involves |
-|---|---|---|
-| **Next** | Ironclad ascensions | Add the ascension level to what the agent sees, and train from low to high ascensions |
-| **Later** | Silent, Defect and Watcher | Add their class logic to the simulator, test it against the real game, then train from the Ironclad agent |
-| **Later** | Act 4 and the Heart | Finish the full game and check the results in the real game |
-
-## About
-
-AscensionAI is a reinforcement learning project for training an AI agent to play **Slay the Spire** through a Gymnasium-style environment, Communication Mod integration, behavior cloning warm starts, PPO fine-tuning, action masking, dense reward shaping, and parallel rollout workers. The project focuses on long-running autonomous training, combat decision-making, event handling, map/path choices, relic/card rewards, and live progress tracking for improving Ironclad performance over time.
-
-## Architecture
+### Architecture
 
 ```
 STS Game  <-->  Communication Mod  <-->  Python Agent (stdin/stdout)
                                               |
-                                     obs_encoder (585-d vector)
+                                     obs_encoder (717-d vector)
                                      sts_gym_env (134 discrete actions)
                                      PPOTrainer (Actor-Critic MLP)
 ```
 
-- **Decision screens** (combat, events, card rewards, rest, boss relics, map pathing) are handled by the RL policy network
-- **Screen plumbing** (combat rewards, shops, chests, grid select, command-error recovery) is auto-handled with fallback logic for edge cases such as full potions, boss relics, map transitions, card matching events, and empty choice lists
+- **Decision screens** (combat, events, card rewards, card removal and upgrades, rest, boss relics, map pathing) are handled by the RL policy network
+- **Screen plumbing** (combat rewards, shops, chests, other card grids, command-error recovery) is auto-handled with fallback logic for edge cases such as full potions, boss relics, map transitions, card matching events, and empty choice lists
 - The observation encoder captures player state, hand cards, monster identity/behavior/intent/powers, screen context, and map path lookahead
 - Action masking ensures only legal actions are chosen
 - The Python side exposes the game as a Gymnasium-compatible environment, while Communication Mod handles the live STS process bridge
 
-### Training Pipeline
+#### Training Pipeline
 
 1. **Behavior Cloning (BC)** — a heuristic plays games while the neural network learns to imitate via cross-entropy loss
 2. **PPO Fine-Tuning** — the BC-initialized policy improves through online RL with conservative entropy, KL checks, and a small BC anchor loss to reduce policy drift
@@ -114,7 +154,7 @@ STS Game  <-->  Communication Mod  <-->  Python Agent (stdin/stdout)
 
 The `train_bc_ppo.py` script runs steps 1 and 2 end-to-end in a single session.
 
-### Monster Knowledge Base
+#### Monster Knowledge Base
 
 The observation encoder includes a built-in database of all **66 STS monsters** (sourced from spire-archive.com), giving the agent immediate knowledge of each enemy it faces. Per monster slot, the encoder provides:
 
@@ -124,7 +164,7 @@ The observation encoder includes a built-in database of all **66 STS monsters** 
 
 This means the agent doesn't need thousands of games to rediscover that Gremlin Nob punishes skill cards or that Cultist gains strength every turn — it knows from the first encounter.
 
-## Prerequisites
+### Prerequisites
 
 1. **Slay the Spire** (Steam)
 2. **Mod the Spire** — [GitHub](https://github.com/kiooeht/ModTheSpire)
@@ -137,7 +177,7 @@ AscensionAI is primarily developed and documented for **Windows** — the GUI la
 
 Enable **Fast Mode** in STS game settings (Settings → Fast Mode ON). If you install Super Fast Mode, push the speed slider to 200%+ in its mod config — this alone can 2-3× training throughput on top of Fast Mode.
 
-## Installation
+### Installation
 
 ```bash
 git clone https://github.com/JustinoChan/AscensionAI.git
@@ -165,7 +205,13 @@ py -3.12 -m venv .venv
 
 ROCm PyTorch still uses torch's `cuda` device name/API, so `torch.cuda.is_available() == True` is expected on a working AMD install.
 
-## Quick Start
+Check the install with the unit tests, which don't need the game:
+
+```bash
+python -m unittest discover -s tests
+```
+
+### Quick Start
 
 The easiest way to use AscensionAI is through the **Control Panel** GUI:
 
@@ -181,29 +227,32 @@ python AscensionAI.pyw
 
 The control panel detects your hardware, recommends how many STS instances to run, and lets you start/stop training with one click. Live log output from all workers and the trainer is displayed in tabbed panels. It also exposes the BC game count, PPO game count, entropy coefficient, and a verbose logging toggle so long warm-up or overnight sessions can be inspected without editing scripts.
 
-### Control Panel modes
+#### Control Panel modes
 
 | Mode | What it does |
 |------|-------------|
 | **Parallel Workers** | Multiple STS instances collecting rollouts + offline trainer |
 | **Collect Rollouts (No Training)** | Multiple STS instances that only write `.npz` rollouts — no local training. For collaborators contributing data to someone else's trainer. |
+| **Consume Rollouts (Trainer Only)** | The offline trainer alone, working through rollouts already in `rollouts_shared/` |
 | **Single-Instance Training** | One STS instance running PPO training |
 | **BC → PPO (End-to-End)** | Behavior cloning warm-start then PPO fine-tuning in one session |
 | **Behavior Cloning** | Heuristic plays demonstration games, network learns to imitate |
+| **BC Demo Collection** | Heuristic plays games and saves demonstrations, without training |
+| **BC Train From Demos** | Trains the network on saved demonstrations, without the game |
 | **Evaluation (Greedy)** | Run games with the trained model (no exploration, no updates) |
-| **Evaluation Set** | Batch evaluation: runs heuristic, BC, and PPO fixed-seed evals back-to-back with resumable progress |
+| **Evaluate on Seed Set** | Fixed-seed evaluation with resumable progress. Runs the current PPO model by default; choose "Full comparison" for heuristic, BC, and PPO back-to-back |
 | **Game Logger (Passive)** | Record game states while you play manually |
 | **Play Game (No AI)** | Launch STS without any AI command — play normally or configure mods |
 
-### Recommended workflow
+#### Recommended workflow
 
-1. **BC → PPO** — select "BC → PPO (End-to-End)" mode and click Start. The Control Panel default is 150 BC games for a sturdier fresh baseline before parallel PPO.
+1. **BC → PPO** — select "BC → PPO (End-to-End)" mode and click Start. The Control Panel default is 400 BC games for a sturdier fresh baseline before parallel PPO.
 2. **Parallel Workers** — once you have a baseline model, switch to "Parallel Workers" for faster training. Multiple STS instances collect experience while an offline trainer updates the model.
 3. **Evaluation** — select "Evaluation (Greedy)" to benchmark your model without exploration noise.
 
 For controlled comparisons, generate a fixed seed file and evaluate the heuristic, BC checkpoint, and PPO checkpoint on the same seeds:
 
-```bash
+```powershell
 python scripts\make_eval_seeds.py --count 200 --out seeds\eval_200.txt
 python scripts\eval_model.py --policy heuristic --games 200 --seed-file seeds\eval_200.txt --run-tag heuristic_200
 python scripts\eval_model.py --model models\ppo_sts_bc.pt --games 200 --seed-file seeds\eval_200.txt --run-tag bc_200
@@ -214,7 +263,7 @@ During a healthy first run, you should see live output in the Control Panel tabs
 
 The progress panel keeps the current PPO run and the latest BC baseline separate. `training_stats.csv` can be archived for fresh PPO charts without losing the BC floor/sample summary in `bc_stats.csv`.
 
-### Long-running reliability
+#### Long-running reliability
 
 AscensionAI is designed to run multiple live STS instances for many hours, but modded STS can still crash or expose awkward intermediate screens. The launcher and screen handler include guardrails for the common stuck states:
 
@@ -230,7 +279,7 @@ AscensionAI is designed to run multiple live STS instances for many hours, but m
 
 For the first long run after a patch, enable **Verbose Logs** in the Control Panel. It passes `--verbose` to every launch mode and also sets CommunicationMod `verbose=true`, producing step-by-step logs for BC, PPO, workers, evaluation, and passive logging.
 
-### Stopping a run
+#### Stopping a run
 
 The Control Panel offers two ways to stop:
 
@@ -239,7 +288,7 @@ The Control Panel offers two ways to stop:
 
 Both buttons also sweep for orphaned `java.exe` processes belonging to STS — the ModTheSpire launcher detaches the real JVM, so a naive `taskkill` on the launcher PID would otherwise leave game windows behind.
 
-### Collaborating — pooling data across multiple machines
+#### Collaborating — pooling data across multiple machines
 
 Multiple people can contribute rollouts to a single shared model:
 
@@ -249,17 +298,17 @@ Multiple people can contribute rollouts to a single shared model:
 4. The **main trainer** extracts the zip into their own `rollouts_shared/` (files merge cleanly — filenames embed a Unix timestamp so no collisions) and runs any training mode. The offline trainer consumes every `.npz` regardless of origin.
 5. The updated `.pt` is shared back for the next round.
 
-## Optimizing Training Speed
+### Optimizing Training Speed
 
 Training an RL agent on Slay the Spire is compute-bound by real-time game simulation — each game takes minutes, and PPO typically needs thousands of games to converge. The project ships with several optimizations; here's how to get the most out of your setup:
 
-### In-game speedups (biggest wins)
+#### In-game speedups (biggest wins)
 
 - **Fast Mode** (Settings → Fast Mode ON) — skips most combat animations.
 - **Super Fast Mode** mod — [github.com/Skrelpoid/SuperFastMode](https://github.com/Skrelpoid/SuperFastMode) — adds a game-speed slider. Running at 200–250% stacks on top of Fast Mode for a 2-3× throughput gain.
 - **Minimize the STS windows** during training — the engine often runs faster when it doesn't have to render.
 
-### Training hyperparameters (already applied by default)
+#### Training hyperparameters (already applied by default)
 
 - **Batched PPO updates** — the trainer accumulates 4 games of transitions per gradient update (`--games-per-update 4`). Larger batches mean less noisy gradients and less time spent blocked on updates. Raise to `8` if you have plenty of memory; drop to `2` for faster feedback during debugging.
 - **4 PPO epochs per update** — down from a conservative 10. Each update trains ~2.5× faster with minimal quality loss.
@@ -267,20 +316,20 @@ Training an RL agent on Slay the Spire is compute-bound by real-time game simula
 - **PPO drift guardrails** — PPO updates log `approx_kl`, `clip_fraction`, `explained_variance`, advantage stats, invalid actions, chosen-action probability, and BC anchor loss. Updates stop PPO epochs early when KL exceeds the target, and BC demos are kept as a small imitation anchor during PPO.
 - **Rollout freshness checks** — parallel rollouts include checkpoint/update metadata. The offline trainer rejects stale or legacy rollout files by default so old games do not poison a newer checkpoint.
 
-### Scaling with hardware
+#### Scaling with hardware
 
 - **Parallel Workers** — the Control Panel auto-detects RAM/CPU and recommends a worker count. If CPU usage stays under 70% during training, bump workers manually for roughly linear throughput.
 - **GPU Trainer** — with a ROCm-enabled AMD or CUDA-enabled NVIDIA PyTorch build, the offline trainer can run PPO updates on GPU. Live STS workers remain CPU-bound, so this mainly reduces trainer update overhead.
 - **Multiple machines** — see the Collaborating section. A secondary machine running "Collect Rollouts (No Training)" adds rollout data at zero cost to the main trainer's responsiveness.
 
-### What's NOT worth optimizing
+#### What's NOT worth optimizing
 
 - **GPU rollout workers** — the live STS Java instances and CommunicationMod bridge are still CPU-bound. GPU support only helps the offline PPO trainer, not the game simulation load.
 - **STS graphics settings** — animations are the bottleneck, not rendering quality. Leave graphics on whatever is stable.
 
-## Cloud / Headless Deployment (GCP)
+### Cloud / Headless Deployment (GCP)
 
-The training stack also runs **headless on a Linux cloud VM**, with no GPU and no display, so an overnight 8-worker run can happen on a spot instance instead of tying up a desktop. The current deployment target is a **GCP `c3-standard-22` spot VM** (22 vCPU, 88 GB RAM, modern Intel Sapphire Rapids cores). Everything lives under `vm/`:
+The training stack also runs **headless on a Linux cloud VM**, with no GPU and no display, so an overnight 8-worker run can happen on a spot instance instead of tying up a desktop. The deployment target was a **GCP `c3-standard-22` spot VM** (22 vCPU, 88 GB RAM, modern Intel Sapphire Rapids cores), retired in July 2026 when training moved to the simulator. The scripts are still under `vm/`:
 
 | Script | Role |
 |---|---|
@@ -300,7 +349,7 @@ bash vm/install.sh
 
 Sizing rule of thumb: each STS worker consumes ~2 vCPU (game loop) + ~0.7 vCPU (Python policy/IO), so 8 workers is the sweet spot on 22 vCPUs — more just adds contention. Spot pricing is ~$0.19/hr, and with `--instance-termination-action=STOP` a preemption stops the VM (disk preserved) rather than deleting it, so training resumes after a `start` + relaunch.
 
-### Headless engineering challenges (and fixes)
+#### Headless engineering challenges (and fixes)
 
 Getting a GUI-bound, mod-loaded desktop game to run reliably across many instances on a headless server surfaced a series of non-obvious failures. Each fix is baked into the `vm/` scripts:
 
@@ -316,7 +365,7 @@ Getting a GUI-bound, mod-loaded desktop game to run reliably across many instanc
 | **Shared config dir** | CommunicationMod ignores `XDG_CONFIG_HOME`, so all workers read one config | Default each worker's `--id` to its PID so per-process logs/rollouts stay isolated. |
 | **Spot preemption** | VM reclaimed mid-run | `--instance-termination-action=STOP` preserves the disk; a monitor restarts training on the next boot. |
 
-## Command-Line Alternative
+### Command-Line Alternative
 
 If you prefer the terminal, use `launch_workers.ps1`:
 
@@ -334,35 +383,35 @@ If you prefer the terminal, use `launch_workers.ps1`:
 
 For parallel mode, start the offline trainer in a separate terminal:
 
-```bash
+```powershell
 python scripts\train_offline.py --model models\ppo_sts.pt --data rollouts_shared --delete-consumed --ent-coef 0.001 --clip 0.15 --target-kl 0.03
 ```
 
-## Manual Configuration
+### Manual Configuration
 
 If you prefer not to use the launcher, edit the CommunicationMod config directly:
 
 **Config path:** `%LOCALAPPDATA%\ModTheSpire\CommunicationMod\config.properties`
 
-### BC → PPO end-to-end
+#### BC → PPO end-to-end
 
 ```properties
 command=C\:/AscensionAI/.venv/Scripts/python.exe C\:/AscensionAI/scripts/train_bc_ppo.py --bc-games 150 --ppo-games 200 --save models/ppo_sts.pt --ent-start 0.001 --ent-end 0.001 --target-kl 0.03
 ```
 
-### Single-instance PPO training
+#### Single-instance PPO training
 
 ```properties
 command=C\:/AscensionAI/.venv/Scripts/python.exe C\:/AscensionAI/scripts/train_ppo.py --save models/ppo_sts.pt --resume models/ppo_sts.pt --save-every 5 --ent-coef 0.001 --target-kl 0.03
 ```
 
-### Behavior cloning only
+#### Behavior cloning only
 
 ```properties
 command=C\:/AscensionAI/.venv/Scripts/python.exe C\:/AscensionAI/scripts/behavior_clone.py --games 150 --save models/ppo_sts_bc.pt
 ```
 
-### Parallel rollout workers
+#### Parallel rollout workers
 
 For each STS instance, set a unique `--id`:
 
@@ -378,9 +427,9 @@ python scripts/train_offline.py --model models/ppo_sts.pt --data rollouts_shared
 
 Append `--verbose` to any manual command when you want step-by-step decision logging.
 
-## Log Files
+### Log Files
 
-All logs are written to the `logs/` directory:
+Logs are written to the `logs/` directory, except evaluation logs, which go to `Eval/`:
 
 When **Verbose Logs** is enabled in the Control Panel, or when a script is launched with `--verbose`, these files include detailed per-step screen names, choices, selected actions, masks, rollout loading, and recovery events.
 
@@ -391,7 +440,7 @@ When **Verbose Logs** is enabled in the Control Panel, or when a script is launc
 | `logs/bc_debug.log` | `behavior_clone.py` — demo collection + supervised training |
 | `logs/worker_N_debug.log` | `rollout_worker.py` — per-worker game progress |
 | `logs/train_offline_debug.log` | `train_offline.py` — offline PPO update stats |
-| `logs/eval_debug.log` | `eval_model.py` — evaluation results |
+| `Eval/eval_debug.log` | `eval_model.py` — evaluation results |
 | `logs/game_logger_debug.log` | `game_logger.py` — passive game state logging |
 | `logs/bug_debug.log` | Stuck-state detection dumps for debugging freezes |
 | `logs/control_panel_debug.log` | `AscensionAI.pyw` — GUI launch, process PIDs, kill results, errors |
@@ -408,18 +457,18 @@ python scripts/plot_training.py --save logs/training_plot.png
 
 Reward shaping can be sanity-checked against outcomes with:
 
-```bash
+```powershell
 python scripts\analyze_training_rewards.py --csv logs\training_stats.csv
 ```
 
-## Current Limitations
+### Current Limitations
 
-- The project currently targets **Ironclad** only.
+- The pipeline targets **Ironclad** only.
 - The setup in this README trains on the live game through CommunicationMod. The current agent trains on a headless simulator, which these steps don't cover.
-- The RL policy controls all strategic decisions (combat, card rewards, rest sites, map pathing, boss relics, events). Shop purchases and mechanical screens (chests, grids, confirms) remain heuristic.
+- The RL policy controls all strategic decisions (combat, card rewards, card removal and upgrades, rest sites, map pathing, boss relics, events). Shop purchases and mechanical screens (chests, confirms) remain heuristic.
 - The README examples assume a local Windows install at `C:/AscensionAI`; adjust paths if your clone lives elsewhere.
 
-## Project Structure
+### Project Structure
 
 ```
 AscensionAI/
@@ -432,25 +481,30 @@ AscensionAI/
 │   ├── rollout_worker.py     # Parallel rollout collector (per STS instance)
 │   ├── train_offline.py      # Offline PPO trainer for parallel workers
 │   ├── ppo_model.py          # PPOTrainer & GameBuffer (shared by all scripts)
-│   ├── obs_encoder.py        # Game state → 585-d vector (with monster knowledge base)
+│   ├── obs_encoder.py        # Game state → 717-d vector (with monster knowledge base)
 │   ├── sts_gym_env.py        # Action space (134 actions), masking, rewards
 │   ├── screen_handler.py     # Shared non-combat screen handler (heuristic + RL delegation)
 │   ├── game_data.py          # Card, relic, and potion databases for the encoder
 │   ├── eval_model.py         # Greedy/fixed-seed evaluation harness
 │   ├── make_eval_seeds.py    # Deterministic seed-list generator
 │   ├── analyze_training_rewards.py # Reward/outcome correlation report
+│   ├── fight_tracker.py      # Elite and boss fight tracking
+│   ├── training_stats_schema.py # Shared training_stats.csv columns
+│   ├── compact_fight_detail.py # Keeps the per-fight log from growing without limit
+│   ├── spirecomm_patches.py  # Runtime fixes for SpireComm (library left untouched)
 │   ├── game_logger.py        # Passive game state recorder
 │   ├── plot_training.py      # Training stats visualization
 │   ├── bc_stats.py           # Behavior-cloning baseline CSV writer
 │   └── analyze_trace.py      # Game logger trace analyzer
+├── tests/                    # Unit tests for event choices and training state
 ├── logs/                     # Debug logs, training stats, stuck-state dumps
 ├── seeds/                    # Fixed seed lists for controlled evaluation
-├── docs/                     # Public docs, reports, dashboard, assets, PDF export
+├── docs/                     # Public docs, reports, dashboard, assets
 │   ├── experiments/          # Reproducible BC/PPO/evaluation reports + registry
 │   ├── dashboard/            # Static results dashboard
 │   ├── assets/               # Architecture diagram and public-safe visuals
 │   ├── architecture.md       # Distributed trainer/worker system story
-│   ├── portfolio.md          # Recruiter-facing project page
+│   ├── portfolio.md          # One-page project summary
 │   ├── demo_assets.md        # Public asset inventory and copyright notes
 │   └── resume_portfolio.md   # Portfolio summary and resume bullets
 ├── external/
@@ -459,6 +513,9 @@ AscensionAI/
 │   ├── install.sh            # One-shot Ubuntu installer (Java 8, Xvfb, venv, validation)
 │   ├── run_training.sh       # N headless STS workers + offline trainer
 │   ├── run_eval.sh           # Headless fixed-seed evaluation
+│   ├── run_eval_parallel.sh  # Documented dead end; use run_eval.sh
+│   ├── collect_bc.sh         # Headless demonstration collection
+│   ├── monitor.sh            # Restarts training after a crash (cron)
 │   ├── stop.sh               # Graceful stop + orphan sweep
 │   ├── sync.ps1 / sync.sh    # Push/pull code, model, logs to/from the VM
 │   └── quickstart.sh         # VM creation, spot recovery, and workflow cheat-sheet
@@ -467,9 +524,9 @@ AscensionAI/
 └── README.md
 ```
 
-## How It Works
+### How It Works
 
-1. **Observation encoding** (`obs_encoder.py`): Converts the full game state into a 585-float vector covering player stats, hand cards, monster identity/behavior/intents/powers (19 power slots per monster), screen context, relic/potion inventories, deck profile, and map path lookahead. Includes a database of all 66 STS monsters with behavioral flags (enrages on skills, splits, scales strength, multi-hit, retaliates, escapes, spawns minions) and a unique identity embedding per monster. Map encoding uses BFS lookahead to provide elite/rest/combat density for each path choice.
+1. **Observation encoding** (`obs_encoder.py`): Converts the full game state into a 717-float vector covering player stats, hand cards, monster identity/behavior/intents/powers (19 power slots per monster), screen context, relic/potion inventories, deck profile, map path lookahead, and a 132-card deck count. Includes a database of all 66 STS monsters with behavioral flags (enrages on skills, splits, scales strength, multi-hit, retaliates, escapes, spawns minions) and a unique identity embedding per monster. Map encoding uses BFS lookahead to provide elite/rest/combat density for each path choice.
 
 2. **Action space** (`sts_gym_env.py`): 134 discrete actions covering targeted/untargeted card plays (50+10), end turn, targeted/untargeted potions (25+5), choice selection (40), proceed, leave, and no-op. Illegal actions are masked out per game state.
 
@@ -485,6 +542,7 @@ AscensionAI/
 
 ## Credits
 
+- [sts_lightspeed](https://github.com/gamerpuppy/sts_lightspeed), the C++ simulator the current agent trains on, through the [sts_gym](https://github.com/Kiarash-m0hammadi/sts_gym) fork
 - [Mod the Spire](https://github.com/kiooeht/ModTheSpire)
 - [BaseMod](https://github.com/daviscook477/BaseMod)
 - [Communication Mod](https://github.com/ForgottenArbiter/CommunicationMod)

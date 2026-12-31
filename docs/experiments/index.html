@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AscensionAI Experiments</title>
+  <meta name="description" content="Experiment reports for AscensionAI, from the first live-game baseline to the agent that won 92.0% of 1,000 fresh seeds in the simulator.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AscensionAI Experiments">
+  <meta property="og:description" content="Experiment reports for AscensionAI, from the first live-game baseline to the agent that won 92.0% of 1,000 fresh seeds in the simulator.">
+  <meta property="og:url" content="https://justinochan.github.io/AscensionAI/experiments/">
   <style>
     :root { --ink:#17202a; --muted:#5d6875; --bg:#f6f7f9; --panel:#fff; --line:#d8dee7; --blue:#1d5f99; --navy:#243447; --green:#247a3d; }
     * { box-sizing:border-box; }
@@ -24,6 +29,7 @@
     .card h2 { margin:0 0 8px; font-size:19px; letter-spacing:0; }
     .card p { margin:0 0 14px; color:var(--muted); flex:1; }
     .card .btn { display:inline-block; padding:8px 16px; background:var(--blue); color:#fff; border-radius:6px; font-weight:700; font-size:14px; cursor:pointer; border:none; text-decoration:none; }
+    .card .btn + .btn { margin-top:8px; }
     .card .btn:hover { background:#164d7d; text-decoration:none; }
     .card.highlight { border-color:var(--green); border-width:2px; }
     .card.highlight h2::after { content:" (latest)"; font-size:13px; color:var(--green); font-weight:400; }
@@ -47,6 +53,7 @@
     .modal-body h2 { font-size:20px; margin:28px 0 12px; color:var(--navy); }
     .modal-body h3 { font-size:17px; margin:20px 0 8px; }
     .modal-body p { margin:0 0 12px; line-height:1.6; }
+    .modal-body blockquote { margin:0 0 12px; padding:8px 14px; border-left:4px solid var(--line); line-height:1.6; }
     .modal-body table { font-size:14px; margin:12px 0 16px; min-width:auto; }
     .modal-body th, .modal-body td { padding:8px 10px; }
     .modal-body code { background:#f0f3f6; padding:2px 5px; border-radius:3px; font-size:13px; }
@@ -78,20 +85,20 @@
   <header class="hero">
     <div class="hero-inner">
       <h1>Experiment Reports</h1>
-      <p>Reproducible summaries for the public AscensionAI snapshot. Raw logs, checkpoints, and rollouts stay out of git; this page links to the publishable reports and registry.</p>
+      <p>Reproducible summaries for the public AscensionAI snapshot. Raw logs, checkpoints, and rollouts stay out of git; this page links to the publishable reports and registry. Simulator results were measured with <a style="color:#9fd0ff" href="../index.html#known-differences">known differences from the real game</a>.</p>
     </div>
   </header>
   <main>
     <section class="grid">
       <article class="card highlight">
-        <h2>Rebuild for scale &mdash; 92.0% on fresh seeds</h2>
-        <p>After a week stuck near 50%, the agent was rebuilt around one transformer for every decision, trained by self-play PPO on a vectorized simulator, with honest top-4 &times; 8-world search on top. Confirmed <strong>63.4%</strong> vs 48.8% on 1,000 fresh seeds (Dec 13, p = 2.6&times;10<sup>&minus;13</sup>), then 67.1% at the Dec 14 weekly check and <strong>92.0%</strong> at the Dec 21 one. Dated history on the <a href="../timeline.html">timeline</a>.</p>
+        <h2>Rebuild for scale &mdash; 92.0% on fresh seeds in the simulator</h2>
+        <p>After 17 days stuck near 50%, the agent was rebuilt around one transformer for every decision, trained by self-play PPO on a vectorized simulator, with honest top-4 &times; 8-world search on top. Confirmed <strong>63.4%</strong> vs 48.8% on 1,000 fresh seeds (Dec 13, p = 2.6&times;10<sup>&minus;13</sup>), then 67.1% at the Dec 14 weekly check and <strong>92.0%</strong> at the Dec 21 one. Dated history on the <a href="../timeline.html">timeline</a>.</p>
         <button class="btn" data-report="rl_scaleup_plan_2026-12-10.md">View Plan</button>
         <button class="btn" data-report="ADOPTION_RULE.md">Result Log</button>
       </article>
       <article class="card">
         <h2>017&ndash;018 RL out-of-combat policy &mdash; 10.6% wins</h2>
-        <p>Honest candidate scorer trained by PPO on run outcomes. eval500 with honest K=64 combat: 5.6% (017) &rarr; <strong>10.6%</strong> with visible-map features + boss-kill bonus (018), vs 1.2% search-only; holdout-150 14.7%.</p>
+        <p>Honest candidate scorer trained by PPO on run outcomes. eval500 with honest K=64 combat: 5.6% (017) &rarr; <strong>10.6%</strong> with visible-map features + boss-kill bonus (018), vs 1.2% search-only. An earlier checkpoint won 14.7% on holdout-150.</p>
         <button class="btn" data-report="018_rl_round3.md">View Report</button>
       </article>
       <article class="card">
@@ -115,12 +122,12 @@
         <button class="btn" data-report="011_tempo_targeted_smithing.md">View Report</button>
       </article>
       <article class="card">
-        <h2>010 First Winning Agent &mdash; mainline_v2</h2>
+        <h2>010 First Winning Agent &mdash; mainline_v2 <small style="color:#7a5800">(clairvoyant)</small></h2>
         <p>Search-combat &rarr; first wins. A diagnose-first stack of macro levers (deck hygiene, varN Act-2/3 combat retrain, AoE/draw role scorer, conservative smith) yields mainline_v2: <strong>7 wins/150 (4.7%), floor 24.9</strong> &mdash; the project's first winning agent.</p>
         <button class="btn" data-report="010_first_winning_agent.md">View Report</button>
       </article>
       <article class="card">
-        <h2>009 Simulator Era &mdash; Variants A&ndash;M &amp; First Wins</h2>
+        <h2>009 Simulator Era &mdash; Variants A&ndash;M &amp; First Wins <small style="color:#7a5800">(clairvoyant)</small></h2>
         <p>Headless-sim variant series (Jun 10&ndash;14). Combat was the wall: 1-ply search nearly doubled run depth (floor 14.7&rarr;26.4, Act 3 reached), and deck hygiene on top produced the project's first 3 wins.</p>
         <button class="btn" data-report="009_simulator_variants.md">View Report</button>
       </article>
@@ -178,6 +185,7 @@
             <tr><td>PPO 5k (200-game eval)</td><td>200</td><td>15.44</td><td>4.03</td><td>31.1%</td><td>20.0%</td><td>Peak PPO pre-shaping. Within 0.34 floors of heuristic.</td></tr>
             <tr><td>PPO 12k (200-game eval)</td><td>200</td><td>14.83</td><td>-0.95</td><td>21.7%</td><td>13.5%</td><td>Exploration valley post-BC-decay. 49.5% deaths on floor 16.</td></tr>
             <tr><td>PPO 19k (200-game eval)</td><td>200</td><td>14.66</td><td>9.60</td><td>38.1%</td><td>20.0%</td><td>Live-era peak. Network upgrade + HP-urgency heal; boss WR nearly matches heuristic.</td></tr>
+            <tr><td colspan="7" style="font-size:13px;color:#7a5800;background:#fdf6e3;">&uarr; Rows above were played in the <strong>real game</strong>. Every row below was played in the <strong>simulator</strong>.</td></tr>
             <tr><td>Sim plateau (varB, headless)</td><td>150k</td><td>~14.7</td><td>&mdash;</td><td>&mdash;</td><td>~26%</td><td>Headless-sim era. Plateau confirmed not capacity/entropy (and pre-fix deck-blind).</td></tr>
             <tr style="background:#f0f9f4;"><td><strong>Sim + search combat (48-seed full run)</strong></td><td>48</td><td><strong>26.35</strong></td><td>&mdash;</td><td>&mdash;</td><td><strong>83.3%</strong></td><td><strong>1-ply search at combat decisions. Act 3 reached (14.6%), max floor 50 &mdash; combat was the wall.</strong></td></tr>
             <tr style="background:#f0f9f4;"><td><strong>Sim + search + deck override (48-seed)</strong></td><td>48</td><td>23.3</td><td>&mdash;</td><td>&mdash;</td><td>~73%</td><td><strong>First wins in project history: 3/48.</strong> Deck hygiene layered on search-combat.</td></tr>
@@ -186,7 +194,10 @@
             <tr><td colspan="7" style="font-size:13px;color:#7a5800;background:#fdf6e3;">&uarr; Every search row above is <strong>clairvoyant (seed-peeking)</strong>: the search replayed the true seed, so rollouts knew future draws, enemy rolls and rewards. Honest results below (014+).</td></tr>
             <tr><td><strong>Honest search, K=8</strong> (150-seed)</td><td>150</td><td>22.41</td><td>&mdash;</td><td>&mdash;</td><td>68.0%</td><td>Honest baseline: 1 win. Search samples hidden info (C++ copy + determinize) instead of reading the seed.</td></tr>
             <tr style="background:#f0f9f4;"><td><strong>Honest search, K=32, native C++</strong> (150-seed)</td><td>150</td><td><strong>24.40</strong></td><td>&mdash;</td><td>&mdash;</td><td>76.7%</td><td>5 wins. Batched AVX2 C++ rollouts, bit-identical to the Python search.</td></tr>
-            <tr style="background:#d4edda;"><td><strong>Honest search, K=64, native C++</strong> (150-seed)</td><td>150</td><td><strong>24.61</strong></td><td>&mdash;</td><td>&mdash;</td><td>74.7%</td><td><strong>6 wins &mdash; best honest engine.</strong> Holdout-150: 7 wins / 26.67 vs K=8 3 / 23.10 (+3.57, CI +2.45..+4.75).</td></tr>
+            <tr style="background:#d4edda;"><td><strong>Honest search, K=64, native C++</strong> (150-seed)</td><td>150</td><td><strong>24.61</strong></td><td>&mdash;</td><td>&mdash;</td><td>74.7%</td><td><strong>6 wins &mdash; best honest engine at the time.</strong> Holdout-150: 7 wins / 26.67 vs K=8 3 / 23.10 (+3.57, CI +2.45..+4.75).</td></tr>
+            <tr><td><strong>RL out-of-combat policy + K=64</strong> (018)</td><td>500</td><td>35.58</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>53 wins (10.6%) on the 500 test seeds, vs 6 (1.2%) for search alone.</td></tr>
+            <tr style="background:#f0f9f4;"><td><strong>Rebuilt agent, Dec 14 checkpoint</strong></td><td>1,000</td><td>47.51</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>676 wins (67.6%) on the December 21 fresh seeds.</td></tr>
+            <tr style="background:#d4edda;"><td><strong>Rebuilt agent, Dec 21 checkpoint (current)</strong></td><td>1,000</td><td><strong>50.16</strong></td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td><strong>920 wins (92.0%)</strong> on the same fresh seeds.</td></tr>
           </tbody>
         </table>
       </div>
@@ -199,12 +210,12 @@
 
   <!-- Report modal -->
   <div class="modal-overlay" id="reportModal">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-header">
         <h2 id="modalTitle">Report</h2>
         <div>
-          <a id="modalDl" class="modal-dl" href="#" target="_blank">Open raw file</a>
-          <button class="modal-close" id="modalClose">&times;</button>
+          <a id="modalDl" class="modal-dl" href="#" target="_blank">Open as a page</a>
+          <button class="modal-close" id="modalClose" aria-label="Close report">&times;</button>
         </div>
       </div>
       <div class="modal-body" id="modalBody">
@@ -219,7 +230,7 @@
       const lines = md.split('\n');
       let i = 0;
       let inTable = false;
-      let inList = false;
+      let inList = false; // false, 'ul' or 'ol'
       let inCode = false;
       let codeBlock = '';
 
@@ -233,7 +244,7 @@
             codeBlock = '';
             inCode = false;
           } else {
-            if (inList) { html += '</ul>'; inList = false; }
+            if (inList) { html += `</${inList}>`; inList = false; }
             if (inTable) { html += '</tbody></table>'; inTable = false; }
             inCode = true;
           }
@@ -248,7 +259,7 @@
 
         // Horizontal rule
         if (/^---+\s*$/.test(line)) {
-          if (inList) { html += '</ul>'; inList = false; }
+          if (inList) { html += `</${inList}>`; inList = false; }
           if (inTable) { html += '</tbody></table>'; inTable = false; }
           html += '<hr>';
           i++;
@@ -258,7 +269,7 @@
         // Headers
         const hMatch = line.match(/^(#{1,4})\s+(.+)/);
         if (hMatch) {
-          if (inList) { html += '</ul>'; inList = false; }
+          if (inList) { html += `</${inList}>`; inList = false; }
           if (inTable) { html += '</tbody></table>'; inTable = false; }
           const level = hMatch[1].length;
           html += `<h${level}>${inline(hMatch[2])}</h${level}>`;
@@ -268,10 +279,10 @@
 
         // Table
         if (line.includes('|') && line.trim().startsWith('|')) {
-          if (inList) { html += '</ul>'; inList = false; }
+          if (inList) { html += `</${inList}>`; inList = false; }
           if (!inTable) {
             // Check if next line is separator
-            const cells = line.split('|').filter(c => c.trim() !== '');
+            const cells = tableCells(line);
             const nextLine = lines[i + 1] || '';
             if (nextLine.match(/^\|[\s\-:|]+\|/)) {
               html += '<table><thead><tr>';
@@ -283,7 +294,7 @@
             }
           }
           if (inTable) {
-            const cells = line.split('|').filter(c => c.trim() !== '');
+            const cells = tableCells(line);
             html += '<tr>';
             cells.forEach(c => html += `<td>${inline(c.trim())}</td>`);
             html += '</tr>';
@@ -295,23 +306,36 @@
           inTable = false;
         }
 
+        // Indented lines inside a list belong to the item above
+        if (inList && /^\s{2,}\S/.test(line)) {
+          const item = line.trim();
+          const text = item.replace(/^(?:[-*]|\d+\.)\s+/, '');
+          html = html.slice(0, -'</li>'.length) + (text === item ? ' ' : '<br>&bull; ') + inline(text) + '</li>';
+          i++;
+          continue;
+        }
+
         // List items
         if (/^[-*]\s+/.test(line)) {
-          if (!inList) { html += '<ul>'; inList = true; }
+          if (inList !== 'ul') { if (inList) html += `</${inList}>`; html += '<ul>'; inList = 'ul'; }
           const content = line.replace(/^[-*]\s+/, '');
           html += `<li>${inline(content)}</li>`;
           i++;
           continue;
         } else if (inList && line.trim() === '') {
-          html += '</ul>';
-          inList = false;
+          // A blank line ends the list only if the next text isn't part of it
+          const next = lines.slice(i + 1).find(l => l.trim() !== '') || '';
+          if (!/^\s{2,}\S/.test(next) && !(inList === 'ul' ? /^[-*]\s/ : /^\d+\.\s/).test(next)) {
+            html += `</${inList}>`;
+            inList = false;
+          }
           i++;
           continue;
         }
 
         // Numbered list
         if (/^\d+\.\s+/.test(line)) {
-          if (!inList) { html += '<ol>'; inList = true; }
+          if (inList !== 'ol') { if (inList) html += `</${inList}>`; html += '<ol>'; inList = 'ol'; }
           const content = line.replace(/^\d+\.\s+/, '');
           html += `<li>${inline(content)}</li>`;
           i++;
@@ -320,13 +344,21 @@
 
         // Empty line
         if (line.trim() === '') {
-          if (inList) { html += inList === 'ol' ? '</ol>' : '</ul>'; inList = false; }
+          if (inList) { html += `</${inList}>`; inList = false; }
+          i++;
+          continue;
+        }
+
+        // Quote (one line)
+        if (/^>\s?/.test(line)) {
+          if (inList) { html += `</${inList}>`; inList = false; }
+          html += `<blockquote>${inline(line.replace(/^>\s?/, ''))}</blockquote>`;
           i++;
           continue;
         }
 
         // Paragraph
-        if (inList) { html += '</ul>'; inList = false; }
+        if (inList) { html += `</${inList}>`; inList = false; }
         let para = line;
         while (i + 1 < lines.length && lines[i + 1].trim() !== '' && !lines[i + 1].startsWith('#') && !lines[i + 1].startsWith('|') && !lines[i + 1].startsWith('```') && !lines[i + 1].startsWith('-') && !lines[i + 1].match(/^\d+\.\s/)) {
           i++;
@@ -336,13 +368,23 @@
         i++;
       }
 
-      if (inList) html += '</ul>';
+      if (inList) html += `</${inList}>`;
       if (inTable) html += '</tbody></table>';
       return html;
     }
 
     function escHtml(s) {
       return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // Keep empty cells, or the columns after them shift left
+    function tableCells(line) {
+      return line.trim().replace(/^\||\|$/g, '').split('|');
+    }
+
+    // Link to the formatted page for our own reports, not the raw markdown
+    function pageUrl(url) {
+      return /^https?:/.test(url) ? url : url.replace(/\.md(?=#|$)/, '.html');
     }
 
     function inline(text) {
@@ -354,7 +396,7 @@
       // Inline code
       text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
       // Links
-      text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+      text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, label, url) => `<a href="${pageUrl(url)}">${label}</a>`);
       return text;
     }
 
@@ -365,15 +407,19 @@
     const modalDl = document.getElementById('modalDl');
     const modalClose = document.getElementById('modalClose');
 
+    let opener = null; // gets keyboard focus back when the report closes
+
     document.querySelectorAll('[data-report]').forEach(btn => {
       btn.addEventListener('click', async () => {
         const file = btn.dataset.report;
         const title = btn.closest('.card').querySelector('h2').textContent;
         modalTitle.textContent = title;
-        modalDl.href = file;
+        modalDl.href = pageUrl(file);
         modalBody.innerHTML = '<div class="modal-loading">Loading report...</div>';
         overlay.classList.add('active');
         document.body.style.overflow = 'hidden';
+        opener = btn;
+        modalClose.focus();
 
         try {
           const resp = await fetch(file);
@@ -381,7 +427,7 @@
           const md = await resp.text();
           modalBody.innerHTML = parseMarkdown(md);
         } catch (e) {
-          modalBody.innerHTML = `<p style="color:#9f2f2f;">Failed to load report: ${escHtml(e.message)}</p><p><a href="${file}">Open file directly</a></p>`;
+          modalBody.innerHTML = `<p style="color:#9f2f2f;">Failed to load report: ${escHtml(e.message)}</p><p><a href="${pageUrl(file)}">Open the report page</a></p>`;
         }
       });
     });
@@ -389,6 +435,8 @@
     function closeModal() {
       overlay.classList.remove('active');
       document.body.style.overflow = '';
+      if (opener) opener.focus();
+      opener = null;
     }
 
     modalClose.addEventListener('click', closeModal);

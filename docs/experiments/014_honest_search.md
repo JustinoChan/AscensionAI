@@ -1,5 +1,7 @@
 # 014 Honest Search — what mainline_v3 is worth without clairvoyance
 
+> **Note, 2026-12-28:** every win rate on this page is a simulator result, not a real-game win rate. The simulator has [known differences from the real game](https://justinochan.github.io/AscensionAI/#known-differences).
+
 **Dates:** 2026-11-06
 **Machine:** laptop, WSL2 Ubuntu 24.04 (Ryzen 9 5900HS, 16 threads; 14 seeds in parallel)
 **Result:** **Making the search honest costs ~4–9 floors and nearly all wins.** With one sampled world per candidate (K=1), mainline_v3 drops from **26.06 → 17.05** avg floor and **9 → 0** wins / 150. Averaging over more sampled worlds recovers part of it (K=4: 21.13, K=8: 22.41, 1 win each). The **honest draft teacher** (K=4 combat + K=4 draft rollouts) adds +2.6 floors over honest combat alone on the same 50 seeds (19.80 → 22.42) but wins **0/50**, against the clairvoyant teacher's **15/50 (37.5 floor)** on those seeds — the "44/150 teacher" was almost entirely clairvoyance.

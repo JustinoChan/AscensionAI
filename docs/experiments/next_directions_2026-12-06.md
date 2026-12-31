@@ -1,5 +1,7 @@
 # Next directions (2026-12-06)
 
+> **Note, 2026-12-28:** every win rate on this page is a simulator result, not a real-game win rate. The simulator has [known differences from the real game](https://justinochan.github.io/AscensionAI/#known-differences).
+
 The stacked mainline wins about **51%** (512 of 1000 on eval500 + eval500b). Monday's weekly check will give the official fresh-seed number.
 
 ## What is settled

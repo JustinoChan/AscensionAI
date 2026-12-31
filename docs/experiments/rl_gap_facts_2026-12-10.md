@@ -1,5 +1,7 @@
 # RL gap facts and self-play throughput (2026-12-10)
 
+> **Note, 2026-12-28:** every win rate of ours on this page is a simulator result, not a real-game win rate. The simulator has [known differences from the real game](https://justinochan.github.io/AscensionAI/#known-differences).
+
 These are the facts the scale-up plan ([rl_scaleup_plan_2026-12-10.md](rl_scaleup_plan_2026-12-10.md)) builds on. Part A comes from code and logs. Part B is a new benchmark on 100 fresh seeds.
 
 ## Part A: facts from code and logs

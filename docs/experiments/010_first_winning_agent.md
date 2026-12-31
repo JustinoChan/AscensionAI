@@ -1,5 +1,7 @@
 # 010 First Winning Agent — Search-Combat to mainline_v2
 
+> **Note:** the search in this report replayed the true seed, so it knew future draws and enemy moves. Results that use it are kept for reference only. Report [014](014_honest_search.md) tests mainline_v3 again without that information. The simulator results on this page are not real-game win rates: the simulator has [known differences from the real game](https://justinochan.github.io/AscensionAI/#known-differences).
+
 **Dates:** 2026-06-13 → 2026-06-15
 **Result:** **mainline_v2 — avg floor 24.9, 7 wins / 150 fixed seeds (4.7%)** — the first agent in the project's history to *complete* runs, after ~21,700 live games and the entire simulator variant series at 0 wins.
 

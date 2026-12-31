@@ -1,5 +1,7 @@
 # 011 Tempo-Targeted Smithing — the mainline_v3 Checkpoint
 
+> **Note:** the search in this report replayed the true seed, so it knew future draws and enemy moves. Results that use it are kept for reference only. Report [014](014_honest_search.md) tests mainline_v3 again without that information. The simulator results on this page are not real-game win rates: the simulator has [known differences from the real game](https://justinochan.github.io/AscensionAI/#known-differences).
+
 **Dates:** 2026-06-16 → 2026-06-17
 **Result:** **mainline_v3 — avg floor 26.1, 9 wins / 150 fixed seeds (6.0%)** — the largest single-lever floor gain in the project so far (+1.2 over mainline_v2), at zero HP cost.
 
